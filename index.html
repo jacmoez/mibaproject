@@ -55,7 +55,6 @@ body {
 /* ============================================================
    ANIMATED BACKGROUND LAYERS
 ============================================================ */
-/* Layer 1: animated grid */
 body::before {
   content: '';
   position: fixed;
@@ -76,7 +75,6 @@ body::before {
   100% { background-position: 48px 48px, 48px 48px; }
 }
 
-/* Layer 2: floating glowing orbs */
 body::after {
   content: '';
   position: fixed;
@@ -98,7 +96,6 @@ body::after {
   100% { transform: translate(20px, -15px) scale(1.04); }
 }
 
-/* Layer 3: moving circuit traces SVG background */
 .bg-circuits {
   position: fixed;
   inset: 0;
@@ -129,7 +126,6 @@ body::after {
   to { stroke-dashoffset: -200; }
 }
 
-/* Layer 4: floating particles canvas */
 #particlesCanvas {
   position: fixed;
   inset: 0;
@@ -140,7 +136,6 @@ body::after {
   opacity: 0.7;
 }
 
-/* Layer 5: scanline sweep */
 .scanline {
   position: fixed;
   inset: 0;
@@ -165,7 +160,6 @@ body::after {
   100% { background-position: 0 calc(100vh + 220px); }
 }
 
-/* Layer 6: subtle vignette + color shift pulse */
 .bg-pulse {
   position: fixed;
   inset: 0;
@@ -506,12 +500,12 @@ body::after {
 }
 
 /* ============================================================
-   COMPONENT CATEGORY GRID
+   COMPONENT CATEGORY GRID — LARGE ICON + SMALL TEXT
 ============================================================ */
 .board-wrapper {
   position: relative;
   margin-bottom: 30px;
-  padding: 26px;
+  padding: 30px 26px 26px;
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(10, 18, 34, 0.98), rgba(6, 12, 24, 0.99));
   border: 1px solid var(--border-dim);
@@ -552,19 +546,20 @@ body::after {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 14px;
+  margin-top: 14px;
 }
 
 .component {
   position: relative;
   background: linear-gradient(155deg, var(--bg-card), #0d1729);
   border-radius: var(--radius-md);
-  padding: 18px 10px 14px;
+  padding: 22px 10px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 8px;
+  gap: 12px;
   cursor: pointer;
   border: 1.5px solid rgba(90, 130, 190, 0.16);
   box-shadow: 0 10px 0 #070d18, 0 10px 22px rgba(0, 0, 0, 0.45);
@@ -573,7 +568,7 @@ body::after {
     border-color 0.35s var(--transition),
     box-shadow 0.35s var(--transition),
     background 0.35s var(--transition);
-  min-height: 122px;
+  min-height: 148px;
   overflow: hidden;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -621,30 +616,35 @@ body::after {
   box-shadow: 0 0 10px var(--accent);
 }
 
+/* LARGE ICON */
 .component i {
-  font-size: 2rem;
+  font-size: 3.1rem;
   color: #6a89b8;
   transition: color 0.35s, transform 0.5s var(--transition), filter 0.35s;
   position: relative;
   z-index: 1;
+  line-height: 1;
 }
 .component:hover i {
   color: var(--accent);
   transform: translateY(-2px) scale(1.12);
-  filter: drop-shadow(0 0 10px rgba(0, 229, 160, 0.75));
+  filter: drop-shadow(0 0 12px rgba(0, 229, 160, 0.75));
 }
+
+/* SMALL TEXT */
 .component span {
-  font-size: 0.68rem;
+  font-size: 0.56rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.7px;
   color: var(--text-dim);
   transition: color 0.3s;
   position: relative;
   z-index: 1;
-  line-height: 1.35;
+  line-height: 1.25;
+  opacity: 0.85;
 }
-.component:hover span { color: #d3e8ff; }
+.component:hover span { color: #d3e8ff; opacity: 1; }
 
 .component.active {
   background: linear-gradient(155deg, rgba(0, 229, 160, 0.14), #0e1d2e);
@@ -659,7 +659,7 @@ body::after {
   color: var(--accent);
   filter: drop-shadow(0 0 14px rgba(0, 229, 160, 0.95));
 }
-.component.active span { color: #e4f6ff; }
+.component.active span { color: #e4f6ff; opacity: 1; }
 .component.active::after {
   background: var(--accent);
   opacity: 1;
@@ -1103,6 +1103,8 @@ body::after {
   .mobo-grid { grid-template-columns: repeat(4, 1fr); }
   .project-container { padding: 30px 22px; }
   .hero-board { padding: 14px; }
+  .component { min-height: 136px; }
+  .component i { font-size: 2.6rem; }
 }
 @media (max-width: 760px) {
   .mobo-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1118,9 +1120,9 @@ body::after {
   body { padding: 0 10px 40px; }
   .project-container { padding: 22px 14px; border-radius: 22px; }
   .mobo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .component { min-height: 104px; padding: 14px 8px 10px; }
-  .component i { font-size: 1.6rem; }
-  .component span { font-size: 0.6rem; }
+  .component { min-height: 118px; padding: 18px 8px 12px; gap: 10px; }
+  .component i { font-size: 2.3rem; }
+  .component span { font-size: 0.52rem; }
   .detail-text { font-size: 0.94rem; }
   .btn { padding: 11px 18px; font-size: 0.82rem; }
   .stat-card .value { font-size: 1.25rem; }
@@ -1450,7 +1452,7 @@ body::after {
       </svg>
     </section>
 
-    <!-- COMPONENT CATEGORY GRID -->
+    <!-- COMPONENT CATEGORY GRID — LARGE ICONS + SMALL TEXT -->
     <div class="board-wrapper">
       <div class="board-label">CATEGORY SELECTOR &nbsp;·&nbsp; CLICK TO JUMP TO DESCRIPTION</div>
       <div class="mobo-grid" id="moboGrid">
@@ -1661,9 +1663,6 @@ body::after {
 (function () {
   'use strict';
 
-  /* ============================================================
-     COMPONENT DATABASE
-  ============================================================ */
   const DATA = {
     cpu: {
       title: 'CPU Socket',
@@ -1862,9 +1861,6 @@ body::after {
   const clearBtn = document.getElementById('clearBtn');
   const glowBtn = document.getElementById('glowBtn');
 
-  /* ============================================================
-     STATE — no default selection
-  ============================================================ */
   let currentKey = null;
   let glowEnabled = true;
   let soundEnabled = true;
@@ -1892,7 +1888,7 @@ body::after {
   }
 
   /* ============================================================
-     FLOATING PARTICLES CANVAS (background motion)
+     FLOATING PARTICLES CANVAS
   ============================================================ */
   function initParticles() {
     const canvas = document.getElementById('particlesCanvas');
@@ -1928,7 +1924,6 @@ body::after {
     function draw() {
       ctx.clearRect(0, 0, W, H);
 
-      // draw connecting lines between nearby particles
       for (let i = 0; i < particles.length; i++) {
         const p1 = particles[i];
         for (let j = i + 1; j < particles.length; j++) {
@@ -1948,7 +1943,6 @@ body::after {
         }
       }
 
-      // draw particles
       particles.forEach(p => {
         p.x += p.vx;
         p.y += p.vy;
@@ -1962,7 +1956,6 @@ body::after {
         const glow = 0.65 + Math.sin(p.pulse) * 0.35;
         const r = p.r * (1 + Math.sin(p.pulse) * 0.15);
 
-        // outer glow
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5);
         grad.addColorStop(0, `rgba(${p.color}, ${p.alpha * glow})`);
         grad.addColorStop(1, `rgba(${p.color}, 0)`);
@@ -1971,7 +1964,6 @@ body::after {
         ctx.arc(p.x, p.y, r * 5, 0, Math.PI * 2);
         ctx.fill();
 
-        // core
         ctx.fillStyle = `rgba(${p.color}, ${Math.min(1, p.alpha * 1.4)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
@@ -2016,7 +2008,7 @@ body::after {
   }
 
   /* ============================================================
-     HIGHLIGHT & SCROLL TO COMPONENT DESCRIPTION
+     HIGHLIGHT & SCROLL
   ============================================================ */
   function focusComponent(key, scroll = true) {
     if (!DATA[key]) return;
@@ -2038,9 +2030,6 @@ body::after {
     playClick(600 + Math.random() * 240);
   }
 
-  /* ============================================================
-     CLEAR SELECTION
-  ============================================================ */
   function clearSelection() {
     currentKey = null;
     components.forEach(c => c.classList.remove('active'));
@@ -2051,7 +2040,7 @@ body::after {
   }
 
   /* ============================================================
-     EVENT LISTENERS — CATEGORY GRID
+     EVENT LISTENERS
   ============================================================ */
   components.forEach(comp => {
     comp.addEventListener('click', () => focusComponent(comp.dataset.component, true));
@@ -2063,9 +2052,6 @@ body::after {
     });
   });
 
-  /* ============================================================
-     EVENT LISTENERS — SVG MOTHERBOARD PARTS
-  ============================================================ */
   svgMarkers.forEach(marker => {
     marker.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2079,9 +2065,6 @@ body::after {
     });
   });
 
-  /* ============================================================
-     BUTTONS
-  ============================================================ */
   randomBtn.addEventListener('click', () => {
     let next;
     do {
@@ -2101,9 +2084,6 @@ body::after {
     playClick(glowEnabled ? 900 : 400);
   });
 
-  /* ============================================================
-     KEYBOARD NAVIGATION
-  ============================================================ */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;

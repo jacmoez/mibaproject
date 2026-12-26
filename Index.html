@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motherboard • Interactive Deep Dive</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT VARIABLES
+============================================================ */
+:root {
+  --bg-deep: #060910;
+  --bg-panel: rgba(12, 20, 38, 0.85);
+  --bg-card: #111c33;
+  --bg-card-hover: #16243f;
+  --accent: #00e5a0;
+  --accent-2: #00b8ff;
+  --accent-3: #7c5cff;
+  --text: #e6f1ff;
+  --text-dim: #8ba3c7;
+  --text-muted: #5a7194;
+  --border: rgba(0, 229, 160, 0.25);
+  --border-dim: rgba(90, 130, 190, 0.18);
+  --glow-accent: 0 0 24px rgba(0, 229, 160, 0.45);
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --transition: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background:
+    radial-gradient(ellipse 1200px 800px at 15% -10%, rgba(0, 184, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 1000px 700px at 90% 110%, rgba(124, 92, 255, 0.14), transparent 60%),
+    radial-gradient(ellipse 800px 600px at 50% 50%, rgba(0, 229, 160, 0.06), transparent 65%),
+    var(--bg-deep);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   ANIMATED BACKGROUND LAYERS
+============================================================ */
+/* Layer 1: animated grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 229, 160, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 160, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 30%, transparent 85%);
+  animation: gridDrift 22s linear infinite;
+}
+
+@keyframes gridDrift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 48px 48px, 48px 48px; }
+}
+
+/* Layer 2: floating glowing orbs */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle 320px at 12% 20%, rgba(0, 229, 160, 0.12), transparent 70%),
+    radial-gradient(circle 380px at 85% 75%, rgba(0, 184, 255, 0.12), transparent 70%),
+    radial-gradient(circle 300px at 55% 15%, rgba(124, 92, 255, 0.10), transparent 70%),
+    radial-gradient(circle 260px at 30% 85%, rgba(0, 229, 160, 0.08), transparent 70%);
+  animation: orbDrift 28s ease-in-out infinite alternate;
+}
+
+@keyframes orbDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(40px, -30px) scale(1.08); }
+  66%  { transform: translate(-30px, 25px) scale(0.95); }
+  100% { transform: translate(20px, -15px) scale(1.04); }
+}
+
+/* Layer 3: moving circuit traces SVG background */
+.bg-circuits {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 20%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 20%, transparent 90%);
+}
+
+.bg-circuits path {
+  fill: none;
+  stroke: rgba(0, 229, 160, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 6 14;
+  animation: traceFlow 14s linear infinite;
+}
+
+.bg-circuits path:nth-child(2) { stroke: rgba(0, 184, 255, 0.28); animation-duration: 18s; animation-direction: reverse; }
+.bg-circuits path:nth-child(3) { stroke: rgba(124, 92, 255, 0.25); animation-duration: 22s; }
+.bg-circuits path:nth-child(4) { stroke: rgba(0, 229, 160, 0.22); animation-duration: 16s; animation-direction: reverse; }
+.bg-circuits path:nth-child(5) { stroke: rgba(0, 184, 255, 0.20); animation-duration: 20s; }
+.bg-circuits path:nth-child(6) { stroke: rgba(0, 229, 160, 0.28); animation-duration: 24s; animation-direction: reverse; }
+
+@keyframes traceFlow {
+  to { stroke-dashoffset: -200; }
+}
+
+/* Layer 4: floating particles canvas */
+#particlesCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Layer 5: scanline sweep */
+.scanline {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 229, 160, 0.035) 48%,
+    rgba(0, 229, 160, 0.07) 50%,
+    rgba(0, 229, 160, 0.035) 52%,
+    transparent 100%
+  );
+  background-size: 100% 220px;
+  background-repeat: no-repeat;
+  animation: scanSweep 9s linear infinite;
+  opacity: 0.55;
+}
+
+@keyframes scanSweep {
+  0%   { background-position: 0 -220px; }
+  100% { background-position: 0 calc(100vh + 220px); }
+}
+
+/* Layer 6: subtle vignette + color shift pulse */
+.bg-pulse {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 100% 80% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
+  animation: bgHue 20s ease-in-out infinite alternate;
+}
+
+@keyframes bgHue {
+  0%   { filter: hue-rotate(0deg); }
+  50%  { filter: hue-rotate(15deg); }
+  100% { filter: hue-rotate(-10deg); }
+}
+
+/* ============================================================
+   NAVIGATION BAR
+============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  max-width: 1400px;
+  margin-bottom: 20px;
+  background: rgba(8, 14, 28, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-dim);
+  border-top: none;
+  border-radius: 0 0 24px 24px;
+  padding: 0 28px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  gap: 16px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #d7ecff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-brand i {
+  color: var(--accent);
+  font-size: 1.35rem;
+  filter: drop-shadow(0 0 10px var(--accent));
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 100px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: 0.28s var(--transition);
+}
+
+.nav-link i {
+  font-size: 0.85rem;
+  color: var(--accent-2);
+  transition: color 0.28s, transform 0.28s;
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  background: rgba(0, 229, 160, 0.08);
+  border-color: rgba(0, 229, 160, 0.28);
+}
+
+.nav-link:hover i {
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.nav-link.active {
+  color: #e6fff8;
+  background: linear-gradient(145deg, rgba(0, 229, 160, 0.18), rgba(0, 184, 255, 0.10));
+  border-color: var(--border);
+  box-shadow: 0 0 20px rgba(0, 229, 160, 0.22);
+}
+
+.nav-link.active i { color: var(--accent); }
+
+/* ============================================================
+   SECTIONS
+============================================================ */
+.page-section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1400px;
+  display: none;
+  animation: sectionFade 0.4s ease;
+}
+
+.page-section.active { display: block; }
+
+@keyframes sectionFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.project-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: var(--bg-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: var(--radius-lg);
+  padding: 42px 38px 36px;
+  border: 1px solid var(--border);
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(0, 229, 160, 0.08) inset,
+    0 0 80px rgba(0, 229, 160, 0.06);
+}
+
+/* ============================================================
+   HEADER
+============================================================ */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.header-left h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.8rem, 3.2vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #d7ecff;
+  text-shadow: 0 0 30px rgba(0, 184, 255, 0.55);
+  line-height: 1.1;
+}
+
+.header-left h1 .chip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(0, 229, 160, 0.18), rgba(0, 184, 255, 0.10));
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 2.1rem;
+  box-shadow: var(--glow-accent), inset 0 0 18px rgba(0, 229, 160, 0.12);
+  animation: chipPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes chipPulse {
+  0%, 100% { box-shadow: 0 0 22px rgba(0, 229, 160, 0.35), inset 0 0 18px rgba(0, 229, 160, 0.10); }
+  50% { box-shadow: 0 0 42px rgba(0, 229, 160, 0.75), inset 0 0 26px rgba(0, 229, 160, 0.22); }
+}
+
+.header-left .subhead {
+  margin-top: 14px;
+  font-size: 1.02rem;
+  color: var(--text-dim);
+  border-left: 4px solid var(--accent);
+  padding-left: 16px;
+  font-weight: 300;
+  letter-spacing: 0.3px;
+  max-width: 620px;
+}
+
+.header-left .subhead strong { color: var(--accent); font-weight: 600; }
+
+.header-right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: rgba(0, 184, 255, 0.08);
+  border: 1px solid rgba(0, 184, 255, 0.28);
+  color: var(--accent-2);
+  backdrop-filter: blur(6px);
+}
+.badge.green { background: rgba(0, 229, 160, 0.08); border-color: rgba(0, 229, 160, 0.3); color: var(--accent); }
+.badge.purple { background: rgba(124, 92, 255, 0.10); border-color: rgba(124, 92, 255, 0.32); color: #a996ff; }
+.badge i { font-size: 0.85rem; }
+
+/* ============================================================
+   HERO — SVG MOTHERBOARD
+============================================================ */
+.hero-board {
+  position: relative;
+  margin-bottom: 30px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(8, 14, 26, 0.98), rgba(4, 8, 16, 0.99));
+  border: 1px solid var(--border-dim);
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.8),
+    0 24px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  padding: 22px;
+}
+
+.hero-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(0, 229, 160, 0.05) 38px 39px),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(0, 184, 255, 0.04) 38px 39px);
+  pointer-events: none;
+  opacity: 0.7;
+  animation: tracePulse 5s ease-in-out infinite;
+}
+
+@keyframes tracePulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.hero-board-label {
+  position: absolute;
+  top: 16px;
+  left: 26px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  z-index: 5;
+}
+.hero-board-label span { color: var(--accent); }
+
+.hero-board-caption {
+  position: absolute;
+  top: 16px;
+  right: 26px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-board-caption .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: dotBlink 1.6s ease-in-out infinite;
+}
+@keyframes dotBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.mobo-svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 18px;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.7));
+}
+
+.marker { cursor: pointer; outline: none; }
+
+.marker .m-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  fill: #8ba3c7;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+  transition: fill 0.3s, filter 0.3s;
+}
+
+.marker.active .m-label {
+  fill: #00e5a0;
+  filter: drop-shadow(0 0 10px var(--accent));
+}
+
+.marker .part-highlight {
+  fill: rgba(0, 229, 160, 0);
+  stroke: rgba(0, 229, 160, 0);
+  stroke-width: 2;
+  transition: fill 0.3s, stroke 0.3s;
+  pointer-events: none;
+}
+
+.marker.active .part-highlight {
+  fill: rgba(0, 229, 160, 0.14);
+  stroke: rgba(0, 229, 160, 0.85);
+  stroke-width: 2.5;
+}
+
+/* ============================================================
+   COMPONENT CATEGORY GRID
+============================================================ */
+.board-wrapper {
+  position: relative;
+  margin-bottom: 30px;
+  padding: 26px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(10, 18, 34, 0.98), rgba(6, 12, 24, 0.99));
+  border: 1px solid var(--border-dim);
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.7),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.board-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(0, 229, 160, 0.06) 38px 39px),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(0, 184, 255, 0.05) 38px 39px);
+  pointer-events: none;
+  opacity: 0.75;
+  animation: tracePulse 5s ease-in-out infinite;
+}
+
+.board-label {
+  position: absolute;
+  top: 14px;
+  left: 26px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  z-index: 2;
+}
+.board-label span { color: var(--accent); }
+
+.mobo-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+
+.component {
+  position: relative;
+  background: linear-gradient(155deg, var(--bg-card), #0d1729);
+  border-radius: var(--radius-md);
+  padding: 18px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1.5px solid rgba(90, 130, 190, 0.16);
+  box-shadow: 0 10px 0 #070d18, 0 10px 22px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.35s var(--transition),
+    border-color 0.35s var(--transition),
+    box-shadow 0.35s var(--transition),
+    background 0.35s var(--transition);
+  min-height: 122px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.component::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.65s var(--transition);
+  pointer-events: none;
+}
+.component:hover::before { left: 130%; }
+
+.component::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.35;
+  transition: 0.3s;
+}
+
+.component:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: var(--accent);
+  background: linear-gradient(155deg, var(--bg-card-hover), #10203a);
+  box-shadow:
+    0 16px 0 #070d18,
+    0 18px 34px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(0, 229, 160, 0.3);
+}
+.component:hover::after {
+  background: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.component i {
+  font-size: 2rem;
+  color: #6a89b8;
+  transition: color 0.35s, transform 0.5s var(--transition), filter 0.35s;
+  position: relative;
+  z-index: 1;
+}
+.component:hover i {
+  color: var(--accent);
+  transform: translateY(-2px) scale(1.12);
+  filter: drop-shadow(0 0 10px rgba(0, 229, 160, 0.75));
+}
+.component span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  transition: color 0.3s;
+  position: relative;
+  z-index: 1;
+  line-height: 1.35;
+}
+.component:hover span { color: #d3e8ff; }
+
+.component.active {
+  background: linear-gradient(155deg, rgba(0, 229, 160, 0.14), #0e1d2e);
+  border-color: var(--accent);
+  box-shadow:
+    0 14px 0 #070d18,
+    0 0 34px rgba(0, 229, 160, 0.55),
+    inset 0 0 26px rgba(0, 229, 160, 0.12);
+  transform: translateY(-6px);
+}
+.component.active i {
+  color: var(--accent);
+  filter: drop-shadow(0 0 14px rgba(0, 229, 160, 0.95));
+}
+.component.active span { color: #e4f6ff; }
+.component.active::after {
+  background: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* ============================================================
+   ALL COMPONENTS DESCRIPTION LIST
+============================================================ */
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-bottom: 28px;
+}
+
+.detail-card {
+  position: relative;
+  background: linear-gradient(150deg, rgba(13, 23, 42, 0.96), rgba(8, 15, 28, 0.98));
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  border: 1px solid var(--border-dim);
+  border-left: 6px solid rgba(90, 130, 190, 0.35);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    inset 0 0 30px rgba(0, 229, 160, 0.02);
+  overflow: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s var(--transition);
+  scroll-margin-top: 96px;
+}
+
+.detail-card.highlight,
+.detail-card:target {
+  border-left-color: var(--accent);
+  border-color: var(--accent);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(0, 229, 160, 0.35),
+    0 0 38px rgba(0, 229, 160, 0.22),
+    inset 0 0 30px rgba(0, 229, 160, 0.08);
+  transform: translateY(-2px);
+}
+
+.detail-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 160, 0.55), transparent);
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.detail-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(0, 229, 160, 0.16), rgba(0, 184, 255, 0.08));
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 1.7rem;
+  box-shadow: var(--glow-accent), inset 0 0 20px rgba(0, 229, 160, 0.10);
+  flex-shrink: 0;
+}
+
+.detail-titles h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  color: #d9edff;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.detail-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 4px 11px;
+  border-radius: 100px;
+  background: rgba(0, 184, 255, 0.10);
+  border: 1px solid rgba(0, 184, 255, 0.25);
+  color: var(--accent-2);
+}
+.tag.green { background: rgba(0, 229, 160, 0.10); border-color: rgba(0, 229, 160, 0.28); color: var(--accent); }
+.tag.purple { background: rgba(124, 92, 255, 0.10); border-color: rgba(124, 92, 255, 0.28); color: #a996ff; }
+
+.detail-text {
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: #b9d1ee;
+  font-weight: 300;
+}
+.detail-text strong { color: var(--accent); font-weight: 600; }
+
+.detail-long {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(90, 130, 190, 0.22);
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #a9c2e0;
+  font-weight: 300;
+}
+.detail-long strong { color: var(--accent); font-weight: 600; }
+
+.spec-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(90, 130, 190, 0.22);
+}
+.spec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 20, 36, 0.85);
+  border: 1px solid var(--border-dim);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  transition: 0.3s;
+}
+.spec-chip i { color: var(--accent); font-size: 0.85rem; }
+.spec-chip b { color: #d3e8ff; font-weight: 600; }
+.spec-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 229, 160, 0.16);
+}
+
+/* ============================================================
+   STATS ROW
+============================================================ */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.stat-card {
+  position: relative;
+  background: linear-gradient(150deg, rgba(14, 24, 44, 0.95), rgba(8, 14, 26, 0.98));
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  border: 1px solid var(--border-dim);
+  box-shadow: 0 8px 0 #060a12, 0 12px 26px rgba(0, 0, 0, 0.45);
+  transition: 0.35s var(--transition);
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: linear-gradient(180deg, var(--accent), transparent);
+  opacity: 0.8;
+}
+.stat-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 0 #060a12, 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 160, 0.16);
+}
+.stat-card .label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.stat-card .label i { color: var(--accent); font-size: 0.8rem; }
+.stat-card .value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #cfe8ff;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+.stat-card .value.small {
+  font-size: 1.05rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+}
+
+/* ============================================================
+   ACTION BUTTONS
+============================================================ */
+.action-buttons {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: 100px;
+  border: 1px solid rgba(90, 130, 190, 0.28);
+  background: linear-gradient(150deg, #14203a, #0c1526);
+  color: #cfe3ff;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: 0.3s var(--transition);
+  box-shadow: 0 6px 0 #060a12, 0 10px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn i {
+  color: var(--accent);
+  font-size: 1rem;
+  transition: transform 0.4s var(--transition);
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(0, 229, 160, 0.14) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.6s var(--transition);
+}
+.btn:hover::before { transform: translateX(100%); }
+.btn:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 10px 0 #060a12, 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 229, 160, 0.3);
+}
+.btn:hover i { transform: scale(1.18) rotate(-8deg); }
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #060a12, 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.btn.primary {
+  background: linear-gradient(145deg, rgba(0, 229, 160, 0.18), rgba(0, 184, 255, 0.10));
+  border-color: var(--border);
+  color: #e0fff6;
+}
+.btn.primary:hover {
+  background: linear-gradient(145deg, rgba(0, 229, 160, 0.26), rgba(0, 184, 255, 0.15));
+}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+.footer-note {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(90, 130, 190, 0.14);
+  padding-top: 22px;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.footer-note i { color: var(--accent); }
+.footer-note .kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 229, 160, 0.10);
+  border: 1px solid rgba(0, 229, 160, 0.25);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: 'Orbitron', monospace;
+}
+
+/* ============================================================
+   ABOUT & CONTACT SECTIONS
+============================================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+.about-card {
+  background: linear-gradient(150deg, rgba(14, 24, 44, 0.95), rgba(8, 14, 26, 0.98));
+  border-radius: var(--radius-md);
+  padding: 26px 22px;
+  border: 1px solid var(--border-dim);
+  box-shadow: 0 8px 0 #060a12, 0 12px 26px rgba(0, 0, 0, 0.45);
+  transition: 0.35s var(--transition);
+}
+.about-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 0 #060a12, 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 160, 0.16);
+}
+.about-card .ac-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--accent);
+  background: linear-gradient(145deg, rgba(0, 229, 160, 0.16), rgba(0, 184, 255, 0.08));
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  box-shadow: var(--glow-accent);
+}
+.about-card h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  color: #d9edff;
+  margin-bottom: 10px;
+  letter-spacing: 0.4px;
+}
+.about-card p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+.about-card p strong { color: var(--accent); font-weight: 600; }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 26px;
+}
+@media (max-width: 760px) {
+  .contact-grid { grid-template-columns: 1fr; }
+}
+
+.contact-info-card,
+.contact-form-card {
+  background: linear-gradient(150deg, rgba(14, 24, 44, 0.95), rgba(8, 14, 26, 0.98));
+  border-radius: var(--radius-md);
+  padding: 28px 24px;
+  border: 1px solid var(--border-dim);
+  box-shadow: 0 8px 0 #060a12, 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+.contact-info-card h3,
+.contact-form-card h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.15rem;
+  color: #d9edff;
+  margin-bottom: 18px;
+  letter-spacing: 0.4px;
+}
+.contact-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px dashed rgba(90, 130, 190, 0.2);
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+.contact-line:last-child { border-bottom: none; }
+.contact-line i {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(0, 229, 160, 0.10);
+  border: 1px solid rgba(0, 229, 160, 0.25);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.contact-line b { color: #d3e8ff; font-weight: 600; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  background: rgba(8, 15, 28, 0.9);
+  border: 1px solid var(--border-dim);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  transition: 0.3s;
+  outline: none;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.12);
+}
+.form-group textarea { resize: vertical; min-height: 100px; }
+
+.form-status {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--accent);
+  min-height: 20px;
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 1000px) {
+  .mobo-grid { grid-template-columns: repeat(4, 1fr); }
+  .project-container { padding: 30px 22px; }
+  .hero-board { padding: 14px; }
+}
+@media (max-width: 760px) {
+  .mobo-grid { grid-template-columns: repeat(3, 1fr); }
+  .header { flex-direction: column; align-items: flex-start; }
+  .detail-card { padding: 22px 18px; }
+  .detail-icon-wrap { width: 52px; height: 52px; font-size: 1.4rem; }
+  .marker .m-label { font-size: 9px; }
+  .nav-inner { height: 60px; }
+  .nav-link { padding: 8px 12px; font-size: 0.78rem; }
+  .nav-link span { display: none; }
+}
+@media (max-width: 520px) {
+  body { padding: 0 10px 40px; }
+  .project-container { padding: 22px 14px; border-radius: 22px; }
+  .mobo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .component { min-height: 104px; padding: 14px 8px 10px; }
+  .component i { font-size: 1.6rem; }
+  .component span { font-size: 0.6rem; }
+  .detail-text { font-size: 0.94rem; }
+  .btn { padding: 11px 18px; font-size: 0.82rem; }
+  .stat-card .value { font-size: 1.25rem; }
+  .marker .m-label { font-size: 8px; }
+  .navbar { padding: 0 14px; }
+  .detail-card { scroll-margin-top: 76px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ANIMATED BACKGROUND LAYERS ================= -->
+<svg class="bg-circuits" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 1440 900">
+  <path d="M-40 140 H220 V260 H420 V180 H760 V320 H1040 V200 H1480"/>
+  <path d="M-40 720 H160 V600 H380 V700 H720 V560 H1000 V680 H1480"/>
+  <path d="M120 -20 V200 H260 V420 H140 V680 H300 V920"/>
+  <path d="M1280 -20 V180 H1120 V400 H1240 V660 H1080 V920"/>
+  <path d="M520 -20 V120 H680 V300 H560 V520 H700 V920"/>
+  <path d="M920 920 V740 H800 V520 H960 V300 H860 V-20"/>
+</svg>
+
+<canvas id="particlesCanvas"></canvas>
+<div class="scanline"></div>
+<div class="bg-pulse"></div>
+
+<!-- ================= NAVIGATION BAR ================= -->
+<nav class="navbar" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="nav-brand" data-nav="home" role="button" tabindex="0">
+      <i class="fas fa-microchip"></i>
+      <span>MOTHERBOARD</span>
+    </a>
+    <div class="nav-links">
+      <button class="nav-link active" data-nav="home" type="button">
+        <i class="fas fa-house"></i> <span>Home</span>
+      </button>
+      <button class="nav-link" data-nav="about" type="button">
+        <i class="fas fa-circle-info"></i> <span>About</span>
+      </button>
+      <button class="nav-link" data-nav="contact" type="button">
+        <i class="fas fa-envelope"></i> <span>Contact Us</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HOME SECTION ================= -->
+<section class="page-section active" id="section-home">
+  <div class="project-container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <h1>
+          <span class="chip-icon"><i class="fas fa-microchip"></i></span>
+          MOTHERBOARD<br>DEEP DIVE
+        </h1>
+        <p class="subhead">
+          An interactive exploration of the <strong>printed circuit board</strong> that connects every component.
+          All component descriptions are shown below — click any part on the board or any category above to jump straight to its full text.
+        </p>
+      </div>
+      <div class="header-right">
+        <span class="badge green"><i class="fas fa-circle-check"></i> 12 Modules</span>
+        <span class="badge"><i class="fas fa-bolt"></i> All Descriptions Shown</span>
+        <span class="badge purple"><i class="fas fa-arrow-down"></i> Click to Scroll</span>
+      </div>
+    </header>
+
+    <!-- HERO: SVG MOTHERBOARD -->
+    <section class="hero-board" id="heroBoard" aria-label="Motherboard overview diagram">
+      <div class="hero-board-label">PCB REV <span>2.0</span> &nbsp;·&nbsp; FORM FACTOR <span>ATX</span></div>
+      <div class="hero-board-caption"><span class="dot"></span> Click any part — scrolls to its description</div>
+
+      <svg class="mobo-svg" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Motherboard diagram with clickable parts">
+        <defs>
+          <linearGradient id="boardGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0a1a2e"/>
+            <stop offset="55%" stop-color="#071323"/>
+            <stop offset="100%" stop-color="#040c18"/>
+          </linearGradient>
+          <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9fb4cc"/>
+            <stop offset="45%" stop-color="#6a7f97"/>
+            <stop offset="100%" stop-color="#3d4d63"/>
+          </linearGradient>
+          <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b4a60"/>
+            <stop offset="100%" stop-color="#1b2537"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffe08a"/>
+            <stop offset="50%" stop-color="#d9a93a"/>
+            <stop offset="100%" stop-color="#9c741d"/>
+          </linearGradient>
+          <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#243349"/>
+            <stop offset="100%" stop-color="#0f1828"/>
+          </linearGradient>
+        </defs>
+
+        <!-- PCB BASE -->
+        <rect x="20" y="20" width="860" height="520" rx="18" fill="url(#boardGrad)" stroke="#1d3350" stroke-width="2"/>
+        <rect x="26" y="26" width="848" height="508" rx="14" fill="none" stroke="rgba(0,229,160,0.14)" stroke-width="1"/>
+        <g fill="#0a1322" stroke="#2a3f5e" stroke-width="1.5">
+          <circle cx="48" cy="48" r="10"/><circle cx="852" cy="48" r="10"/>
+          <circle cx="48" cy="512" r="10"/><circle cx="852" cy="512" r="10"/>
+        </g>
+
+        <!-- PCB TRACES -->
+        <g class="trace-line">
+          <path d="M120 90 H240 V150 H330"/><path d="M140 120 H220 V200 H300"/>
+          <path d="M760 90 H640 V160 H560"/><path d="M780 130 H680 V220 H600"/>
+          <path d="M120 460 H240 V400 H330"/><path d="M760 460 H640 V390 H560"/>
+          <path d="M420 80 V160"/><path d="M480 80 V160"/>
+          <path d="M420 500 V420"/><path d="M480 500 V420"/>
+        </g>
+
+        <!-- CPU SOCKET -->
+        <g class="marker" data-component="cpu" tabindex="0" role="button" aria-label="CPU Socket">
+          <rect class="part-highlight" x="296" y="186" width="158" height="158" rx="10"/>
+          <rect x="300" y="190" width="150" height="150" rx="8" fill="#101c2f" stroke="#2c4666" stroke-width="2"/>
+          <rect x="312" y="202" width="126" height="126" rx="4" fill="#0c1626"/>
+          <rect x="332" y="222" width="86" height="86" rx="6" fill="url(#chipGrad)" stroke="url(#metalGrad)" stroke-width="1.5"/>
+          <rect x="346" y="236" width="58" height="58" rx="4" fill="#0a1220" stroke="rgba(0,229,160,0.4)" stroke-width="1"/>
+          <polygon points="332,222 352,222 332,242" fill="url(#goldGrad)" opacity="0.85"/>
+          <text class="m-label" x="375" y="168">CPU</text>
+          <text x="375" y="360" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">SOCKET LGA</text>
+        </g>
+
+        <!-- RAM SLOTS -->
+        <g class="marker" data-component="ram" tabindex="0" role="button" aria-label="RAM Slots">
+          <rect class="part-highlight" x="474" y="64" width="140" height="162" rx="8"/>
+          <rect x="480" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="514" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="548" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="582" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <g fill="url(#goldGrad)" opacity="0.75">
+            <rect x="483" y="80" width="20" height="4"/><rect x="483" y="88" width="20" height="4"/><rect x="483" y="96" width="20" height="4"/>
+            <rect x="517" y="80" width="20" height="4"/><rect x="517" y="88" width="20" height="4"/><rect x="517" y="96" width="20" height="4"/>
+            <rect x="551" y="80" width="20" height="4"/><rect x="551" y="88" width="20" height="4"/><rect x="551" y="96" width="20" height="4"/>
+            <rect x="585" y="80" width="20" height="4"/><rect x="585" y="88" width="20" height="4"/><rect x="585" y="96" width="20" height="4"/>
+          </g>
+          <g fill="#2c4666">
+            <rect x="476" y="64" width="6" height="10" rx="2"/><rect x="476" y="216" width="6" height="10" rx="2"/>
+            <rect x="606" y="64" width="6" height="10" rx="2"/><rect x="606" y="216" width="6" height="10" rx="2"/>
+          </g>
+          <text class="m-label" x="545" y="46">RAM</text>
+          <text x="545" y="250" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">DIMM A1 / B1</text>
+        </g>
+
+        <!-- PCIe x16 -->
+        <g class="marker" data-component="pcie" tabindex="0" role="button" aria-label="PCIe x16 Slot">
+          <rect class="part-highlight" x="636" y="256" width="198" height="32" rx="6"/>
+          <rect x="640" y="260" width="190" height="24" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="668" y="264" width="150" height="16" rx="2" fill="#0a1220"/>
+          <g fill="url(#goldGrad)" opacity="0.8">
+            <rect x="672" y="268" width="4" height="8"/><rect x="680" y="268" width="4" height="8"/>
+            <rect x="688" y="268" width="4" height="8"/><rect x="696" y="268" width="4" height="8"/>
+            <rect x="704" y="268" width="4" height="8"/><rect x="712" y="268" width="4" height="8"/>
+            <rect x="720" y="268" width="4" height="8"/><rect x="728" y="268" width="4" height="8"/>
+            <rect x="736" y="268" width="4" height="8"/><rect x="744" y="268" width="4" height="8"/>
+            <rect x="752" y="268" width="4" height="8"/><rect x="760" y="268" width="4" height="8"/>
+            <rect x="768" y="268" width="4" height="8"/><rect x="776" y="268" width="4" height="8"/>
+            <rect x="784" y="268" width="4" height="8"/><rect x="792" y="268" width="4" height="8"/>
+            <rect x="800" y="268" width="4" height="8"/>
+          </g>
+          <rect x="826" y="262" width="8" height="20" rx="2" fill="#3d4d63"/>
+          <text class="m-label" x="735" y="340">PCIe</text>
+          <text x="735" y="306" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">PCIE 5.0 x16</text>
+        </g>
+
+        <!-- CHIPSET -->
+        <g class="marker" data-component="chipset" tabindex="0" role="button" aria-label="Chipset">
+          <rect class="part-highlight" x="646" y="376" width="158" height="108" rx="12"/>
+          <rect x="650" y="380" width="150" height="100" rx="10" fill="url(#metalDark)" stroke="#3d4d63" stroke-width="2"/>
+          <g stroke="#566a86" stroke-width="2">
+            <line x1="668" y1="392" x2="668" y2="468"/><line x1="684" y1="392" x2="684" y2="468"/>
+            <line x1="700" y1="392" x2="700" y2="468"/><line x1="716" y1="392" x2="716" y2="468"/>
+            <line x1="732" y1="392" x2="732" y2="468"/><line x1="748" y1="392" x2="748" y2="468"/>
+            <line x1="764" y1="392" x2="764" y2="468"/><line x1="780" y1="392" x2="780" y2="468"/>
+          </g>
+          <rect x="660" y="410" width="130" height="40" rx="6" fill="#101c2f" stroke="rgba(0,229,160,0.35)" stroke-width="1"/>
+          <text x="725" y="435" text-anchor="middle" font-family="Orbitron" font-size="12" fill="#00e5a0" letter-spacing="2">CHIPSET</text>
+          <text class="m-label" x="725" y="508">CHIPSET</text>
+        </g>
+
+        <!-- VRM -->
+        <g class="marker" data-component="vrm" tabindex="0" role="button" aria-label="VRM Power">
+          <rect class="part-highlight" x="86" y="66" width="168" height="68" rx="10"/>
+          <rect x="90" y="70" width="160" height="60" rx="8" fill="url(#metalDark)" stroke="#3d4d63" stroke-width="2"/>
+          <g stroke="#566a86" stroke-width="2">
+            <line x1="108" y1="80" x2="108" y2="120"/><line x1="124" y1="80" x2="124" y2="120"/>
+            <line x1="140" y1="80" x2="140" y2="120"/><line x1="156" y1="80" x2="156" y2="120"/>
+            <line x1="172" y1="80" x2="172" y2="120"/><line x1="188" y1="80" x2="188" y2="120"/>
+            <line x1="204" y1="80" x2="204" y2="120"/><line x1="220" y1="80" x2="220" y2="120"/>
+            <line x1="236" y1="80" x2="236" y2="120"/>
+          </g>
+          <text class="m-label" x="170" y="48">VRM</text>
+          <text x="170" y="152" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">VRM 12+2</text>
+        </g>
+
+        <!-- M.2 -->
+        <g class="marker" data-component="m2" tabindex="0" role="button" aria-label="M.2 Slot">
+          <rect class="part-highlight" x="106" y="346" width="188" height="66" rx="6"/>
+          <rect x="110" y="350" width="180" height="22" rx="3" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="110" y="386" width="180" height="22" rx="3" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="120" y="356" width="120" height="10" rx="2" fill="#0a1220"/>
+          <rect x="120" y="392" width="120" height="10" rx="2" fill="#0a1220"/>
+          <circle cx="282" cy="361" r="5" fill="#3d4d63"/>
+          <circle cx="282" cy="397" r="5" fill="#3d4d63"/>
+          <text class="m-label" x="200" y="456">M.2</text>
+          <text x="200" y="436" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">M.2 NVME</text>
+        </g>
+
+        <!-- 24-PIN ATX -->
+        <g class="marker" data-component="atx" tabindex="0" role="button" aria-label="24-pin ATX">
+          <rect class="part-highlight" x="796" y="116" width="48" height="118" rx="7"/>
+          <rect x="800" y="120" width="40" height="110" rx="5" fill="#132238" stroke="#2c4666" stroke-width="2"/>
+          <g fill="url(#goldGrad)" opacity="0.8">
+            <rect x="806" y="128" width="28" height="6" rx="1"/><rect x="806" y="140" width="28" height="6" rx="1"/>
+            <rect x="806" y="152" width="28" height="6" rx="1"/><rect x="806" y="164" width="28" height="6" rx="1"/>
+            <rect x="806" y="176" width="28" height="6" rx="1"/><rect x="806" y="188" width="28" height="6" rx="1"/>
+            <rect x="806" y="200" width="28" height="6" rx="1"/><rect x="806" y="212" width="28" height="6" rx="1"/>
+          </g>
+          <text class="m-label" x="820" y="88">ATX</text>
+          <text x="820" y="255" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">24-PIN</text>
+        </g>
+
+        <!-- SATA -->
+        <g class="marker" data-component="sata" tabindex="0" role="button" aria-label="SATA Ports">
+          <rect class="part-highlight" x="656" y="146" width="68" height="90" rx="6"/>
+          <g fill="#132238" stroke="#2c4666" stroke-width="1.5">
+            <rect x="660" y="150" width="60" height="16" rx="3"/>
+            <rect x="660" y="172" width="60" height="16" rx="3"/>
+            <rect x="660" y="194" width="60" height="16" rx="3"/>
+            <rect x="660" y="216" width="60" height="16" rx="3"/>
+          </g>
+          <g fill="#0a1220">
+            <rect x="666" y="154" width="40" height="8" rx="1"/>
+            <rect x="666" y="176" width="40" height="8" rx="1"/>
+            <rect x="666" y="198" width="40" height="8" rx="1"/>
+            <rect x="666" y="220" width="40" height="8" rx="1"/>
+          </g>
+          <text class="m-label" x="690" y="104">SATA</text>
+          <text x="690" y="250" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">SATA III</text>
+        </g>
+
+        <!-- BIOS -->
+        <g class="marker" data-component="bios" tabindex="0" role="button" aria-label="BIOS Chip">
+          <rect class="part-highlight" x="426" y="396" width="78" height="48" rx="6"/>
+          <rect x="430" y="400" width="70" height="40" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <g fill="url(#goldGrad)" opacity="0.85">
+            <rect x="436" y="404" width="4" height="32"/><rect x="444" y="404" width="4" height="32"/>
+            <rect x="452" y="404" width="4" height="32"/><rect x="460" y="404" width="4" height="32"/>
+            <rect x="468" y="404" width="4" height="32"/><rect x="476" y="404" width="4" height="32"/>
+            <rect x="484" y="404" width="4" height="32"/><rect x="492" y="404" width="4" height="32"/>
+          </g>
+          <circle cx="438" cy="408" r="3" fill="#0a1220"/>
+          <text class="m-label" x="465" y="486">BIOS</text>
+          <text x="465" y="460" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">BIOS</text>
+        </g>
+
+        <!-- REAR I/O -->
+        <g class="marker" data-component="io" tabindex="0" role="button" aria-label="Rear I/O">
+          <rect class="part-highlight" x="26" y="186" width="58" height="188" rx="8"/>
+          <rect x="30" y="190" width="50" height="180" rx="6" fill="#0d1828" stroke="#2c4666" stroke-width="2"/>
+          <g fill="#1b2b44">
+            <rect x="38" y="200" width="34" height="16" rx="3"/>
+            <rect x="38" y="224" width="34" height="16" rx="3"/>
+            <rect x="38" y="248" width="34" height="16" rx="3"/>
+            <rect x="38" y="272" width="34" height="16" rx="3"/>
+            <rect x="38" y="296" width="34" height="16" rx="3"/>
+            <rect x="38" y="320" width="34" height="16" rx="3"/>
+            <rect x="38" y="344" width="34" height="16" rx="3"/>
+          </g>
+          <g fill="#00b8ff" opacity="0.55">
+            <circle cx="46" cy="208" r="2.5"/><circle cx="46" cy="232" r="2.5"/>
+            <circle cx="46" cy="256" r="2.5"/><circle cx="46" cy="280" r="2.5"/>
+            <circle cx="46" cy="304" r="2.5"/><circle cx="46" cy="328" r="2.5"/>
+            <circle cx="46" cy="352" r="2.5"/>
+          </g>
+          <text class="m-label" x="112" y="284">I/O</text>
+          <text x="55" y="392" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">REAR I/O</text>
+        </g>
+
+        <!-- FAN HEADERS -->
+        <g class="marker" data-component="fan" tabindex="0" role="button" aria-label="Fan Headers">
+          <rect class="part-highlight" x="266" y="436" width="34" height="54" rx="5"/>
+          <g fill="#132238" stroke="#2c4666" stroke-width="1.2">
+            <rect x="270" y="440" width="26" height="10" rx="2"/>
+            <rect x="270" y="458" width="26" height="10" rx="2"/>
+            <rect x="270" y="476" width="26" height="10" rx="2"/>
+          </g>
+          <g fill="url(#goldGrad)">
+            <rect x="274" y="444" width="4" height="4"/><rect x="282" y="444" width="4" height="4"/><rect x="290" y="444" width="4" height="4"/>
+            <rect x="274" y="462" width="4" height="4"/><rect x="282" y="462" width="4" height="4"/><rect x="290" y="462" width="4" height="4"/>
+            <rect x="274" y="480" width="4" height="4"/><rect x="282" y="480" width="4" height="4"/><rect x="290" y="480" width="4" height="4"/>
+          </g>
+          <text class="m-label" x="283" y="520">FAN</text>
+          <text x="283" y="505" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">FAN</text>
+        </g>
+
+        <!-- FRONT PANEL -->
+        <g class="marker" data-component="front" tabindex="0" role="button" aria-label="Front Panel">
+          <rect class="part-highlight" x="346" y="486" width="108" height="34" rx="6"/>
+          <rect x="350" y="490" width="100" height="26" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <g fill="url(#goldGrad)">
+            <rect x="358" y="496" width="4" height="14"/><rect x="366" y="496" width="4" height="14"/>
+            <rect x="374" y="496" width="4" height="14"/><rect x="382" y="496" width="4" height="14"/>
+            <rect x="390" y="496" width="4" height="14"/><rect x="398" y="496" width="4" height="14"/>
+            <rect x="406" y="496" width="4" height="14"/><rect x="414" y="496" width="4" height="14"/>
+            <rect x="422" y="496" width="4" height="14"/><rect x="430" y="496" width="4" height="14"/>
+            <rect x="438" y="496" width="4" height="14"/>
+          </g>
+          <text class="m-label" x="400" y="548">FRONT</text>
+          <text x="400" y="536" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">FRONT PANEL</text>
+        </g>
+      </svg>
+    </section>
+
+    <!-- COMPONENT CATEGORY GRID -->
+    <div class="board-wrapper">
+      <div class="board-label">CATEGORY SELECTOR &nbsp;·&nbsp; CLICK TO JUMP TO DESCRIPTION</div>
+      <div class="mobo-grid" id="moboGrid">
+        <div class="component" data-component="cpu" tabindex="0" role="button" aria-label="CPU Socket">
+          <i class="fas fa-microchip"></i>
+          <span>CPU Socket</span>
+        </div>
+        <div class="component" data-component="ram" tabindex="0" role="button" aria-label="RAM Slots">
+          <i class="fas fa-memory"></i>
+          <span>RAM Slots</span>
+        </div>
+        <div class="component" data-component="pcie" tabindex="0" role="button" aria-label="PCIe x16 Slot">
+          <i class="fas fa-expand"></i>
+          <span>PCIe x16</span>
+        </div>
+        <div class="component" data-component="sata" tabindex="0" role="button" aria-label="SATA Ports">
+          <i class="fas fa-hdd"></i>
+          <span>SATA Ports</span>
+        </div>
+        <div class="component" data-component="chipset" tabindex="0" role="button" aria-label="Chipset">
+          <i class="fas fa-project-diagram"></i>
+          <span>Chipset</span>
+        </div>
+        <div class="component" data-component="vrm" tabindex="0" role="button" aria-label="VRM Power">
+          <i class="fas fa-bolt"></i>
+          <span>VRM / Power</span>
+        </div>
+        <div class="component" data-component="m2" tabindex="0" role="button" aria-label="M.2 Slot">
+          <i class="fas fa-sd-card"></i>
+          <span>M.2 Slot</span>
+        </div>
+        <div class="component" data-component="bios" tabindex="0" role="button" aria-label="BIOS Chip">
+          <i class="fas fa-code"></i>
+          <span>BIOS Chip</span>
+        </div>
+        <div class="component" data-component="io" tabindex="0" role="button" aria-label="Rear I/O">
+          <i class="fas fa-plug"></i>
+          <span>Rear I/O</span>
+        </div>
+        <div class="component" data-component="fan" tabindex="0" role="button" aria-label="Fan Headers">
+          <i class="fas fa-fan"></i>
+          <span>Fan Headers</span>
+        </div>
+        <div class="component" data-component="atx" tabindex="0" role="button" aria-label="24-pin ATX">
+          <i class="fas fa-power-off"></i>
+          <span>24-pin ATX</span>
+        </div>
+        <div class="component" data-component="front" tabindex="0" role="button" aria-label="Front Panel">
+          <i class="fas fa-toggle-on"></i>
+          <span>Front Panel</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="label"><i class="fas fa-cubes"></i> Components</div>
+        <div class="value" id="componentCount">12</div>
+      </div>
+      <div class="stat-card">
+        <div class="label"><i class="fas fa-list"></i> Descriptions</div>
+        <div class="value small">All Shown Below</div>
+      </div>
+      <div class="stat-card">
+        <div class="label"><i class="fas fa-crosshairs"></i> Selected Module</div>
+        <div class="value small" id="selectedModule">None</div>
+      </div>
+    </div>
+
+    <!-- ALL COMPONENT DESCRIPTIONS (ALWAYS VISIBLE) -->
+    <div class="board-label" style="position: static; margin-bottom: 14px;">ALL MODULE DESCRIPTIONS &nbsp;·&nbsp; FULL DETAILS</div>
+    <div class="details-list" id="detailsList"></div>
+
+    <!-- BUTTONS -->
+    <div class="action-buttons">
+      <button class="btn primary" id="randomBtn"><i class="fas fa-dice"></i> Random Module &amp; Scroll</button>
+      <button class="btn" id="clearBtn"><i class="fas fa-eraser"></i> Clear Selection</button>
+      <button class="btn" id="glowBtn"><i class="fas fa-lightbulb"></i> Glow: ON</button>
+    </div>
+
+    <footer class="footer-note">
+      <i class="fas fa-microchip"></i>
+      Motherboard Interactive Project — all component text is displayed below. Click the board or categories to jump to any module.
+    </footer>
+
+  </div>
+</section>
+
+<!-- ================= ABOUT SECTION ================= -->
+<section class="page-section" id="section-about">
+  <div class="project-container">
+    <header class="header">
+      <div class="header-left">
+        <h1>
+          <span class="chip-icon"><i class="fas fa-circle-info"></i></span>
+          ABOUT THIS<br>PROJECT
+        </h1>
+        <p class="subhead">
+          Learn what this <strong>interactive motherboard explorer</strong> is, why it was built, and how to use it effectively.
+        </p>
+      </div>
+      <div class="header-right">
+        <span class="badge green"><i class="fas fa-code"></i> HTML / CSS / JS</span>
+        <span class="badge purple"><i class="fas fa-lightbulb"></i> Educational</span>
+      </div>
+    </header>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="ac-icon"><i class="fas fa-microchip"></i></div>
+        <h3>What Is a Motherboard?</h3>
+        <p>The motherboard is the main <strong>printed circuit board (PCB)</strong> of a computer. It connects the CPU, RAM, storage, graphics, and all peripherals through a network of traces, slots, and controllers.</p>
+      </div>
+      <div class="about-card">
+        <div class="ac-icon"><i class="fas fa-hand-pointer"></i></div>
+        <h3>How to Use</h3>
+        <p>All module descriptions are shown on the home page. Click any part on the <strong>upper motherboard diagram</strong> or any <strong>category card</strong> to smoothly scroll to and highlight its full details.</p>
+      </div>
+      <div class="about-card">
+        <div class="ac-icon"><i class="fas fa-layer-group"></i></div>
+        <h3>12 Core Modules</h3>
+        <p>Explore the CPU socket, RAM slots, PCIe x16, SATA ports, chipset, VRM power delivery, M.2 NVMe slot, BIOS chip, rear I/O, fan headers, 24-pin ATX, and front panel header.</p>
+      </div>
+      <div class="about-card">
+        <div class="ac-icon"><i class="fas fa-bolt"></i></div>
+        <h3>Technical Accuracy</h3>
+        <p>Specs reflect modern <strong>ATX motherboards</strong> — DDR5, PCIe 5.0, USB4, DrMOS power stages, and UEFI firmware — giving you a realistic reference for PC hardware.</p>
+      </div>
+    </div>
+
+    <footer class="footer-note" style="margin-top: 30px;">
+      <i class="fas fa-microchip"></i> Motherboard Interactive Deep Dive — built with pure HTML, CSS &amp; JavaScript.
+    </footer>
+  </div>
+</section>
+
+<!-- ================= CONTACT US SECTION ================= -->
+<section class="page-section" id="section-contact">
+  <div class="project-container">
+    <header class="header">
+      <div class="header-left">
+        <h1>
+          <span class="chip-icon"><i class="fas fa-envelope"></i></span>
+          CONTACT<br>US
+        </h1>
+        <p class="subhead">
+          Have questions, feedback, or want to suggest improvements for this <strong>motherboard project</strong>? Reach out below.
+        </p>
+      </div>
+      <div class="header-right">
+        <span class="badge green"><i class="fas fa-clock"></i> Fast Reply</span>
+        <span class="badge purple"><i class="fas fa-comment"></i> Feedback Welcome</span>
+      </div>
+    </header>
+
+    <div class="contact-grid">
+      <div class="contact-info-card">
+        <h3><i class="fas fa-address-book" style="color: var(--accent); margin-right: 8px;"></i> Contact Information</h3>
+        <div class="contact-line">
+          <i class="fas fa-envelope"></i>
+          <div><b>Email:</b> support@motherboardexplorer.dev</div>
+        </div>
+        <div class="contact-line">
+          <i class="fas fa-phone"></i>
+          <div><b>Phone:</b> +95 9 123 456 789</div>
+        </div>
+        <div class="contact-line">
+          <i class="fas fa-location-dot"></i>
+          <div><b>Location:</b> Yangon, Myanmar</div>
+        </div>
+        <div class="contact-line">
+          <i class="fas fa-clock"></i>
+          <div><b>Hours:</b> Mon – Fri, 9:00 AM – 6:00 PM</div>
+        </div>
+      </div>
+
+      <div class="contact-form-card">
+        <h3><i class="fas fa-paper-plane" style="color: var(--accent); margin-right: 8px;"></i> Send a Message</h3>
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="cfName">Your Name</label>
+            <input type="text" id="cfName" placeholder="Enter your name" required>
+          </div>
+          <div class="form-group">
+            <label for="cfEmail">Email Address</label>
+            <input type="email" id="cfEmail" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="cfMessage">Message</label>
+            <textarea id="cfMessage" placeholder="Write your message..." required></textarea>
+          </div>
+          <button class="btn primary" type="submit">
+            <i class="fas fa-paper-plane"></i> Send Message
+          </button>
+          <div class="form-status" id="formStatus"></div>
+        </form>
+      </div>
+    </div>
+
+    <footer class="footer-note" style="margin-top: 30px;">
+      <i class="fas fa-microchip"></i> Motherboard Interactive Deep Dive — we'd love to hear from you.
+    </footer>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     COMPONENT DATABASE
+  ============================================================ */
+  const DATA = {
+    cpu: {
+      title: 'CPU Socket',
+      icon: 'fa-microchip',
+      tags: ['Processor', 'High-speed', 'Critical'],
+      short: 'The CPU socket is where the processor connects to the motherboard. It provides electrical and mechanical connection, and the <strong>chipset</strong> determines compatibility. Modern sockets (LGA, AM5) support high-speed PCIe lanes and memory channels.',
+      long: 'The CPU socket is the single most critical interface on any motherboard. It delivers hundreds of watts of power, carries thousands of high-speed signal traces, and mechanically locks the processor in place with thousands of delicate contacts. The socket type dictates which CPUs you can install — Intel uses <strong>LGA</strong> (Land Grid Array) while AMD uses <strong>AM5</strong> with a similar pin-grid approach. Voltage regulation, PCIe lane allocation, and memory channel support all flow directly through this interface. Proper installation requires aligning the corner triangle on the CPU with the socket, lowering the retention lever gently, and never forcing it.',
+      specs: [
+        { k: 'Power Input', v: '8+4 pin EPS' },
+        { k: 'Socket Type', v: 'LGA 1700 / AM5' },
+        { k: 'PCIe Lanes', v: 'Up to 5.0 x16' },
+        { k: 'Memory Channels', v: 'Dual / Quad' },
+        { k: 'Contact Count', v: '~1,700 pins' },
+        { k: 'Retention', v: 'ILM / lever latch' }
+      ]
+    },
+    ram: {
+      title: 'RAM Slots (DIMM)',
+      icon: 'fa-memory',
+      tags: ['Memory', 'Dual-channel', 'Upgradeable'],
+      short: 'Memory slots hold the system RAM. Dual-channel configuration is standard. <strong>DDR4</strong> or <strong>DDR5</strong> support depends on the motherboard and CPU. Faster memory improves bandwidth for integrated graphics and CPU tasks.',
+      long: 'DIMM (Dual In-line Memory Module) slots are where your system memory lives. Modern motherboards typically provide two or four slots, wired in <strong>dual-channel</strong> pairs for maximum bandwidth. DDR5 introduces on-module power management and ECC by default, while DDR4 remains common on budget boards. Populating the correct slots (usually A2 and B2) is essential for stability and performance. Each slot has a locking clip at one or both ends and a keying notch that prevents inserting a module the wrong way.',
+      specs: [
+        { k: 'Memory Type', v: 'DDR4 / DDR5' },
+        { k: 'Channels', v: 'Dual-channel' },
+        { k: 'Max Capacity', v: 'Up to 192 GB' },
+        { k: 'Voltage', v: '1.1V – 1.35V' },
+        { k: 'Slot Count', v: '2 – 4 DIMMs' },
+        { k: 'XMP / EXPO', v: 'Supported' }
+      ]
+    },
+    pcie: {
+      title: 'PCIe x16 Slot',
+      icon: 'fa-expand',
+      tags: ['Graphics', 'Expansion', 'High-bandwidth'],
+      short: 'The primary PCIe x16 slot is used for graphics cards (GPUs) and other high-bandwidth add-in cards. PCIe 4.0 / 5.0 offers massive bandwidth. Some boards support <strong>bifurcation</strong> for multi-GPU setups.',
+      long: 'The PCIe x16 slot is the primary expansion interface for graphics cards, capture cards, and high-speed networking. PCIe 5.0 delivers up to <strong>128 GB/s</strong> in both directions over x16. Many boards include a reinforced metal shield to prevent GPU sag. Bifurcation allows splitting the x16 lanes into two x8 slots for multi-GPU or multi-NVMe adapter cards. The slot also supplies up to 75W of power to the installed card, with additional power coming from PSU cables.',
+      specs: [
+        { k: 'Interface', v: 'PCIe 4.0 / 5.0' },
+        { k: 'Lanes', v: 'x16 (CPU-attached)' },
+        { k: 'Slot Power', v: '75 W' },
+        { k: 'Reinforcement', v: 'Metal shield' },
+        { k: 'Bifurcation', v: 'x8 / x8 supported' },
+        { k: 'Max Bandwidth', v: '~128 GB/s (Gen5)' }
+      ]
+    },
+    sata: {
+      title: 'SATA Ports',
+      icon: 'fa-hdd',
+      tags: ['Storage', '6Gb/s', 'RAID'],
+      short: 'SATA ports connect hard drives and SSDs. SATA III (6Gb/s) is standard. Many boards include 4–8 ports, sometimes with <strong>RAID</strong> support. Newer boards may have fewer SATA ports as M.2 becomes dominant.',
+      long: 'Serial ATA (SATA) ports remain the most common way to connect 2.5" SSDs and 3.5" hard drives. Each port offers <strong>6 Gb/s</strong> throughput — plenty for mechanical drives and adequate for SATA SSDs. Many motherboards support RAID 0/1/5/10 for redundancy or performance. As NVMe storage grows, newer boards sometimes reduce SATA port counts to save space. SATA cables have a distinctive L-shaped connector to prevent reverse insertion, and some ports are angled 90 degrees for easier cable management.',
+      specs: [
+        { k: 'Standard', v: 'SATA III (6 Gb/s)' },
+        { k: 'Port Count', v: '4 – 8 ports' },
+        { k: 'RAID', v: '0 / 1 / 5 / 10' },
+        { k: 'Power', v: '5V / 12V' },
+        { k: 'Connector', v: '7-pin data' },
+        { k: 'Hot-swap', v: 'Supported (AHCI)' }
+      ]
+    },
+    chipset: {
+      title: 'Chipset (PCH)',
+      icon: 'fa-project-diagram',
+      tags: ['Controller', 'I/O Hub', 'Overclocking'],
+      short: 'The chipset controls data flow between the CPU and peripherals. It determines <strong>overclocking</strong>, PCIe lane allocation, USB ports, and storage options. Common chipsets: Intel Z790, B760; AMD X670, B650.',
+      long: 'The chipset — formerly a two-chip design, now a single <strong>Platform Controller Hub (PCH)</strong> — acts as the traffic controller for everything that isn\'t wired directly to the CPU. It manages USB ports, SATA and extra PCIe lanes, networking, and audio. The chipset model also determines overclocking support, memory speed limits, and how many high-speed ports the board can offer. A small heatsink usually covers the chipset to dissipate its ~6W of heat.',
+      specs: [
+        { k: 'Role', v: 'Platform Controller Hub' },
+        { k: 'TDP', v: '~6 W' },
+        { k: 'USB Support', v: 'Up to USB 3.2 Gen2x2' },
+        { k: 'Example Models', v: 'Z790 / B650' },
+        { k: 'Overclocking', v: 'Depends on chipset' },
+        { k: 'Lane Allocation', v: 'Configurable' }
+      ]
+    },
+    vrm: {
+      title: 'VRM / Power Delivery',
+      icon: 'fa-bolt',
+      tags: ['Power', 'Voltage', 'Thermals'],
+      short: 'VRM (Voltage Regulator Module) converts 12V from the PSU to the precise voltage for the CPU. More phases = better stability and overclocking. High-quality <strong>DrMOS</strong> and heatsinks are important for high-end CPUs.',
+      long: 'The Voltage Regulator Module sits between the 12V ATX input and the CPU socket, stepping voltage down to the ~1.2V the processor needs. A motherboard\'s VRM is described by its <strong>phase count</strong> (e.g., 12+2) — more phases spread the load, reduce ripple, and improve overclocking headroom. High-end boards use DrMOS power stages and oversized heatsinks to keep temperatures in check. VRM quality is especially important for high-core-count CPUs that draw 200W or more under load.',
+      specs: [
+        { k: 'Input', v: '12 V ATX' },
+        { k: 'Phase Count', v: '8+2 to 20+2' },
+        { k: 'Power Stages', v: '50A – 110A DrMOS' },
+        { k: 'Cooling', v: 'Heatsinks + heatpipes' },
+        { k: 'Efficiency', v: '> 90% typical' },
+        { k: 'Protection', v: 'OVP / OCP / OTP' }
+      ]
+    },
+    m2: {
+      title: 'M.2 Slot (NVMe)',
+      icon: 'fa-sd-card',
+      tags: ['NVMe', 'Storage', 'Ultra-fast'],
+      short: 'M.2 slots support NVMe SSDs for ultra-fast storage (up to 14GB/s on PCIe 5.0). They connect directly to the CPU or chipset. Some slots support <strong>SATA M.2</strong> drives as well. Great for boot drives.',
+      long: 'M.2 slots are the modern standard for solid-state storage. An NVMe drive in an M.2 slot talks directly to the PCIe bus, delivering sequential speeds up to <strong>14 GB/s</strong> on PCIe 5.0. Slots are keyed (M-key, B-key) and may support PCIe, SATA, or both. Many boards include a heatsink or thermal pad to keep the controller cool under sustained load. M.2 drives are measured in common lengths like 2280 (22mm wide, 80mm long), and the retention screw position is adjustable to accommodate different sizes.',
+      specs: [
+        { k: 'Interface', v: 'PCIe 4.0 / 5.0 x4' },
+        { k: 'Form Factor', v: '2242 / 2260 / 2280' },
+        { k: 'Max Speed', v: '~14 GB/s (Gen5)' },
+        { k: 'Cooling', v: 'Heatsink included' },
+        { k: 'Keying', v: 'M-key (PCIe)' },
+        { k: 'Boot Drive', v: 'Yes — recommended' }
+      ]
+    },
+    bios: {
+      title: 'BIOS / UEFI Chip',
+      icon: 'fa-code',
+      tags: ['Firmware', 'Boot', 'Security'],
+      short: 'The BIOS/UEFI chip stores firmware that initializes hardware during boot. Modern boards use <strong>UEFI</strong> with graphical interfaces. Some have dual-BIOS for redundancy. It controls boot order, fan curves, and system settings.',
+      long: 'The BIOS (Basic Input/Output System) — now almost universally replaced by <strong>UEFI</strong> — is the firmware that wakes up the hardware, runs POST (Power-On Self-Test), and hands control to the operating system. It stores settings for boot order, fan curves, overclocking, and security features like Secure Boot. Many enthusiast boards include a dual-BIOS chip for automatic recovery after a failed flash. The BIOS chip is usually a small 8-pin SOIC chip that is rarely removed, though some boards offer a socketed version for easy replacement.',
+      specs: [
+        { k: 'Type', v: 'UEFI (SPI flash)' },
+        { k: 'Capacity', v: '128 – 256 Mb' },
+        { k: 'Interface', v: 'Graphical BIOS' },
+        { k: 'Redundancy', v: 'Dual-BIOS (some boards)' },
+        { k: 'Security', v: 'Secure Boot / TPM' },
+        { k: 'Update Method', v: 'USB / BIOS Flashback' }
+      ]
+    },
+    io: {
+      title: 'Rear I/O Panel',
+      icon: 'fa-plug',
+      tags: ['Connectivity', 'USB', 'Audio'],
+      short: 'The rear I/O includes USB ports, Ethernet, audio jacks, DisplayPort/HDMI, and sometimes Wi-Fi antennas. High-end boards offer <strong>USB4</strong> or Thunderbolt 4. The I/O shield is often integrated.',
+      long: 'The rear I/O panel is the motherboard\'s public face — everything you plug into the back of your PC. It typically bundles USB-A and USB-C ports (some on the faster Gen2x2 or USB4 standard), Ethernet (2.5GbE or 10GbE on premium boards), audio jacks driven by a codec, and video outputs for integrated graphics. Many mid-range and high-end boards integrate the I/O shield into the VRM heatsink for a cleaner look. Some boards also include a dedicated BIOS Flashback button that can update the firmware even without a CPU or RAM installed.',
+      specs: [
+        { k: 'USB', v: 'Up to USB4 / Thunderbolt 4' },
+        { k: 'Networking', v: '2.5GbE / Wi-Fi 6E' },
+        { k: 'Audio', v: 'Realtek / ESS codec' },
+        { k: 'Video', v: 'HDMI / DisplayPort' },
+        { k: 'I/O Shield', v: 'Integrated (common)' },
+        { k: 'BIOS Flashback', v: 'Button on some boards' }
+      ]
+    },
+    fan: {
+      title: 'Fan Headers',
+      icon: 'fa-fan',
+      tags: ['Cooling', 'PWM', 'Control'],
+      short: 'Fan headers provide power and PWM control for cooling fans. Modern boards have 4-pin PWM headers for precise speed control. Some headers are dedicated to <strong>CPU_FAN</strong> and <strong>PUMP_FAN</strong> for liquid cooling.',
+      long: 'Fan headers supply 12V power and a PWM signal that lets the motherboard precisely control fan speed based on temperature curves. A typical board has 4 to 8 headers, with dedicated ones for the CPU cooler (<strong>CPU_FAN</strong>) and liquid-cooling pump (<strong>PUMP_FAN</strong>). Some boards include a fan hub or integrated controller that can drive high-wattage fan arrays. 3-pin fans use voltage control while 4-pin fans use PWM, and modern BIOS interfaces let you set custom fan curves tied to CPU or system temperatures.',
+      specs: [
+        { k: 'Voltage', v: '12 V DC' },
+        { k: 'Control', v: 'PWM (4-pin)' },
+        { k: 'Header Count', v: '4 – 8' },
+        { k: 'Max Current', v: '1 A per header' },
+        { k: 'Dedicated', v: 'CPU_FAN / PUMP_FAN' },
+        { k: 'Smart Control', v: 'Q-Fan / Smart Fan' }
+      ]
+    },
+    atx: {
+      title: '24-pin ATX Power',
+      icon: 'fa-power-off',
+      tags: ['Power', 'Main Input', '12V/5V/3.3V'],
+      short: 'The 24-pin ATX connector supplies main power to the motherboard. It provides +3.3V, +5V, and +12V rails. A secure connection is critical for stability. Some high-end boards also have an additional <strong>6-pin</strong> for PCIe power.',
+      long: 'The 24-pin ATX connector is the main power umbilical from the PSU to the motherboard. It carries the +3.3V, +5V, and +12V rails that feed the chipset, DIMM slots, PCIe slots, and onboard controllers. A firm, fully-seated connection is essential — a loose plug can cause random shutdowns or boot failures. High-end boards sometimes add a 6-pin PCIe power connector to supplement 12V delivery to the PCIe slots. The connector has a latch clip and is keyed so it can only be inserted one way.',
+      specs: [
+        { k: 'Connector', v: '24-pin ATX' },
+        { k: 'Rails', v: '+3.3V / +5V / +12V' },
+        { k: 'Max Current', v: '~6 A per rail' },
+        { k: 'Extra Power', v: 'Optional 6-pin' },
+        { k: 'Cable Type', v: '18 AWG typical' },
+        { k: 'Locking', v: 'Latch clip' }
+      ]
+    },
+    front: {
+      title: 'Front Panel Header',
+      icon: 'fa-toggle-on',
+      tags: ['Case', 'Buttons', 'LEDs'],
+      short: 'The front panel header connects power button, reset button, HDD LED, and power LED from the case. It uses small <strong>2-pin</strong> connectors. Check the motherboard manual for exact pinout. Essential for turning on the PC!',
+      long: 'The front panel header is a small block of pins that connects your case\'s power button, reset button, power LED, HDD activity LED, and sometimes a speaker. It is almost always the most confusing part of a PC build — pinouts vary between vendors and are documented only in the manual. Some modern boards include a <strong>Q-Connector</strong> or labeled block to make wiring easier. The power switch is a momentary contact that shorts two pins when pressed, while LEDs are polarized and must be installed with the correct polarity.',
+      specs: [
+        { k: 'Connector', v: '2-pin dupont' },
+        { k: 'Signals', v: 'PWR_SW / RESET / LEDs' },
+        { k: 'Voltage', v: '5 V (LEDs)' },
+        { k: 'Polarity', v: 'LEDs are polarized' },
+        { k: 'Speaker', v: '4-pin header' },
+        { k: 'Q-Connector', v: 'Included on some boards' }
+      ]
+    }
+  };
+
+  const ORDER = ['cpu', 'ram', 'pcie', 'sata', 'chipset', 'vrm', 'm2', 'bios', 'io', 'fan', 'atx', 'front'];
+
+  /* ============================================================
+     DOM REFERENCES
+  ============================================================ */
+  const components = Array.from(document.querySelectorAll('.component'));
+  const svgMarkers = Array.from(document.querySelectorAll('.marker'));
+  const detailsList = document.getElementById('detailsList');
+  const componentCountEl = document.getElementById('componentCount');
+  const selectedModuleEl = document.getElementById('selectedModule');
+
+  const randomBtn = document.getElementById('randomBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const glowBtn = document.getElementById('glowBtn');
+
+  /* ============================================================
+     STATE — no default selection
+  ============================================================ */
+  let currentKey = null;
+  let glowEnabled = true;
+  let soundEnabled = true;
+
+  /* ============================================================
+     AUDIO
+  ============================================================ */
+  let audioCtx = null;
+  function playClick(freq = 720) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    } catch (e) {}
+  }
+
+  /* ============================================================
+     FLOATING PARTICLES CANVAS (background motion)
+  ============================================================ */
+  function initParticles() {
+    const canvas = document.getElementById('particlesCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    const COLORS = ['0, 229, 160', '0, 184, 255', '124, 92, 255'];
+    const PARTICLE_COUNT = Math.min(70, Math.floor((W * H) / 22000));
+    const particles = [];
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        alpha: Math.random() * 0.5 + 0.2,
+        pulse: Math.random() * Math.PI * 2,
+        pulseSpeed: 0.01 + Math.random() * 0.02
+      });
+    }
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // draw connecting lines between nearby particles
+      for (let i = 0; i < particles.length; i++) {
+        const p1 = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            const opacity = (1 - dist / 130) * 0.12;
+            ctx.strokeStyle = `rgba(${p1.color}, ${opacity})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // draw particles
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.pulse += p.pulseSpeed;
+
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+        if (p.y < -10) p.y = H + 10;
+        if (p.y > H + 10) p.y = -10;
+
+        const glow = 0.65 + Math.sin(p.pulse) * 0.35;
+        const r = p.r * (1 + Math.sin(p.pulse) * 0.15);
+
+        // outer glow
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5);
+        grad.addColorStop(0, `rgba(${p.color}, ${p.alpha * glow})`);
+        grad.addColorStop(1, `rgba(${p.color}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // core
+        ctx.fillStyle = `rgba(${p.color}, ${Math.min(1, p.alpha * 1.4)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  }
+
+  /* ============================================================
+     BUILD ALL DESCRIPTION CARDS
+  ============================================================ */
+  function buildDetailsList() {
+    detailsList.innerHTML = ORDER.map(key => {
+      const d = DATA[key];
+      const tagsHtml = d.tags
+        .map((t, i) => `<span class="tag ${i === 0 ? 'green' : i === 2 ? 'purple' : ''}">${t}</span>`)
+        .join('');
+      const specsHtml = d.specs
+        .map(s => `<div class="spec-chip"><i class="fas fa-circle-info"></i> ${s.k}: <b>${s.v}</b></div>`)
+        .join('');
+      return `
+        <article class="detail-card" id="detail-${key}" data-component="${key}">
+          <div class="detail-header">
+            <div class="detail-icon-wrap">
+              <i class="fas ${d.icon}"></i>
+            </div>
+            <div class="detail-titles">
+              <h2>${d.title}</h2>
+              <div class="detail-tags">${tagsHtml}</div>
+            </div>
+          </div>
+          <div class="detail-text">${d.short}</div>
+          <div class="detail-long">${d.long}</div>
+          <div class="spec-row">${specsHtml}</div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* ============================================================
+     HIGHLIGHT & SCROLL TO COMPONENT DESCRIPTION
+  ============================================================ */
+  function focusComponent(key, scroll = true) {
+    if (!DATA[key]) return;
+    currentKey = key;
+
+    components.forEach(c => c.classList.toggle('active', c.dataset.component === key));
+    svgMarkers.forEach(m => m.classList.toggle('active', m.dataset.component === key));
+
+    const cards = Array.from(document.querySelectorAll('.detail-card'));
+    cards.forEach(card => {
+      const isMatch = card.dataset.component === key;
+      card.classList.toggle('highlight', isMatch);
+      if (isMatch && scroll) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    if (selectedModuleEl) selectedModuleEl.textContent = DATA[key].title;
+    playClick(600 + Math.random() * 240);
+  }
+
+  /* ============================================================
+     CLEAR SELECTION
+  ============================================================ */
+  function clearSelection() {
+    currentKey = null;
+    components.forEach(c => c.classList.remove('active'));
+    svgMarkers.forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.detail-card').forEach(card => card.classList.remove('highlight'));
+    if (selectedModuleEl) selectedModuleEl.textContent = 'None';
+    playClick(420);
+  }
+
+  /* ============================================================
+     EVENT LISTENERS — CATEGORY GRID
+  ============================================================ */
+  components.forEach(comp => {
+    comp.addEventListener('click', () => focusComponent(comp.dataset.component, true));
+    comp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        focusComponent(comp.dataset.component, true);
+      }
+    });
+  });
+
+  /* ============================================================
+     EVENT LISTENERS — SVG MOTHERBOARD PARTS
+  ============================================================ */
+  svgMarkers.forEach(marker => {
+    marker.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusComponent(marker.dataset.component, true);
+    });
+    marker.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        focusComponent(marker.dataset.component, true);
+      }
+    });
+  });
+
+  /* ============================================================
+     BUTTONS
+  ============================================================ */
+  randomBtn.addEventListener('click', () => {
+    let next;
+    do {
+      next = ORDER[Math.floor(Math.random() * ORDER.length)];
+    } while (next === currentKey && ORDER.length > 1);
+    focusComponent(next, true);
+  });
+
+  clearBtn.addEventListener('click', clearSelection);
+
+  glowBtn.addEventListener('click', () => {
+    glowEnabled = !glowEnabled;
+    glowBtn.innerHTML = glowEnabled
+      ? '<i class="fas fa-lightbulb"></i> Glow: ON'
+      : '<i class="fas fa-lightbulb"></i> Glow: OFF';
+    document.body.classList.toggle('no-glow', !glowEnabled);
+    playClick(glowEnabled ? 900 : 400);
+  });
+
+  /* ============================================================
+     KEYBOARD NAVIGATION
+  ============================================================ */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    const homeSection = document.getElementById('section-home');
+    if (!homeSection.classList.contains('active')) return;
+
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      let idx = currentKey ? ORDER.indexOf(currentKey) : -1;
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      let nextIdx;
+      if (idx === -1) {
+        nextIdx = dir === 1 ? 0 : ORDER.length - 1;
+      } else {
+        nextIdx = (idx + dir + ORDER.length) % ORDER.length;
+      }
+      focusComponent(ORDER[nextIdx], true);
+    }
+  });
+
+  /* ============================================================
+     GLOW OFF STYLE
+  ============================================================ */
+  const glowStyle = document.createElement('style');
+  glowStyle.textContent = `
+    body.no-glow .component,
+    body.no-glow .component.active {
+      box-shadow: 0 8px 0 #070d18, 0 10px 20px rgba(0,0,0,0.45) !important;
+      border-color: rgba(90,130,190,0.25) !important;
+    }
+    body.no-glow .component:hover {
+      box-shadow: 0 12px 0 #070d18, 0 14px 26px rgba(0,0,0,0.5) !important;
+    }
+    body.no-glow .component i,
+    body.no-glow .component.active i {
+      filter: none !important;
+      animation: none !important;
+    }
+    body.no-glow .chip-icon,
+    body.no-glow .detail-icon-wrap {
+      box-shadow: none !important;
+      animation: none !important;
+    }
+    body.no-glow .board-wrapper::before,
+    body.no-glow .hero-board::before {
+      opacity: 0.2 !important;
+      animation: none !important;
+    }
+    body.no-glow .trace-line {
+      animation: none !important;
+      opacity: 0.4 !important;
+    }
+    body.no-glow .bg-circuits,
+    body.no-glow .scanline,
+    body.no-glow .bg-pulse {
+      opacity: 0.15 !important;
+      animation: none !important;
+    }
+  `;
+  document.head.appendChild(glowStyle);
+
+  /* ============================================================
+     NAVIGATION
+  ============================================================ */
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const sections = {
+    home: document.getElementById('section-home'),
+    about: document.getElementById('section-about'),
+    contact: document.getElementById('section-contact')
+  };
+
+  function switchSection(name) {
+    if (!sections[name]) return;
+    Object.keys(sections).forEach(k => {
+      sections[k].classList.toggle('active', k === name);
+    });
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.dataset.nav === name);
+    });
+    playClick(520);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => switchSection(link.dataset.nav));
+  });
+
+  document.querySelector('.nav-brand').addEventListener('click', () => switchSection('home'));
+
+  /* ============================================================
+     CONTACT FORM
+  ============================================================ */
+  const contactForm = document.getElementById('contactForm');
+  const formStatus = document.getElementById('formStatus');
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cfName').value.trim();
+      const email = document.getElementById('cfEmail').value.trim();
+      const msg = document.getElementById('cfMessage').value.trim();
+      if (!name || !email || !msg) {
+        formStatus.textContent = 'Please fill in all fields.';
+        return;
+      }
+      formStatus.textContent = `Thank you, ${name}! Your message has been sent.`;
+      contactForm.reset();
+      playClick(980);
+    });
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  buildDetailsList();
+  initParticles();
+  componentCountEl.textContent = ORDER.length;
+  if (selectedModuleEl) selectedModuleEl.textContent = 'None';
+
+  console.log('%c⚡ Motherboard Interactive Deep Dive ready', 'color:#00e5a0;font-weight:bold;font-size:13px');
+})();
+</script>
+</body>
+</html>

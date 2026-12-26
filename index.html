@@ -3,28 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Motherboard • Interactive Deep Dive</title>
+<title>The Core Innovators • Motherboard Deep Dive</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   ROOT VARIABLES
+   THE CORE INNOVATORS — BLUE / NAVY TECH THEME
 ============================================================ */
 :root {
-  --bg-deep: #060910;
-  --bg-panel: rgba(12, 20, 38, 0.85);
-  --bg-card: #111c33;
-  --bg-card-hover: #16243f;
-  --accent: #00e5a0;
-  --accent-2: #00b8ff;
-  --accent-3: #7c5cff;
-  --text: #e6f1ff;
-  --text-dim: #8ba3c7;
-  --text-muted: #5a7194;
-  --border: rgba(0, 229, 160, 0.25);
-  --border-dim: rgba(90, 130, 190, 0.18);
-  --glow-accent: 0 0 24px rgba(0, 229, 160, 0.45);
-  --radius-lg: 28px;
+  --bg-deep: #02050d;
+  --bg-navy: #040b18;
+  --bg-panel: rgba(5, 13, 28, 0.86);
+  --bg-card: #071428;
+  --bg-card-hover: #0b1f3d;
+  --blue: #2388ff;
+  --blue-bright: #4aa8ff;
+  --blue-cyan: #00d2ff;
+  --blue-deep: #0a3d91;
+  --text: #eaf3ff;
+  --text-dim: #8fb3df;
+  --text-muted: #4f6f99;
+  --border: rgba(35, 136, 255, 0.35);
+  --border-dim: rgba(70, 130, 210, 0.18);
+  --glow-blue: 0 0 26px rgba(35, 136, 255, 0.55);
+  --glow-cyan: 0 0 28px rgba(0, 210, 255, 0.45);
+  --radius-lg: 24px;
   --radius-md: 18px;
   --transition: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -37,9 +40,9 @@ html { scroll-behavior: smooth; }
 
 body {
   background:
-    radial-gradient(ellipse 1200px 800px at 15% -10%, rgba(0, 184, 255, 0.12), transparent 60%),
-    radial-gradient(ellipse 1000px 700px at 90% 110%, rgba(124, 92, 255, 0.14), transparent 60%),
-    radial-gradient(ellipse 800px 600px at 50% 50%, rgba(0, 229, 160, 0.06), transparent 65%),
+    radial-gradient(ellipse 1100px 700px at 50% -10%, rgba(35, 136, 255, 0.22), transparent 65%),
+    radial-gradient(ellipse 900px 700px at 90% 100%, rgba(0, 120, 255, 0.16), transparent 65%),
+    radial-gradient(ellipse 800px 600px at 10% 80%, rgba(0, 210, 255, 0.10), transparent 65%),
     var(--bg-deep);
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--text);
@@ -53,28 +56,79 @@ body {
 }
 
 /* ============================================================
-   ANIMATED BACKGROUND LAYERS
+   ANIMATED BACKGROUND — ROTATING TECH RINGS + GRID + PARTICLES
 ============================================================ */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(0, 229, 160, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 160, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(rgba(35, 136, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(35, 136, 255, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
   pointer-events: none;
   z-index: 0;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 30%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 30%, transparent 85%);
-  animation: gridDrift 22s linear infinite;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 20%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 20%, transparent 88%);
+  animation: gridDrift 24s linear infinite;
 }
 
 @keyframes gridDrift {
   0% { background-position: 0 0, 0 0; }
-  100% { background-position: 48px 48px, 48px 48px; }
+  100% { background-position: 56px 56px, 56px 56px; }
 }
 
+/* rotating HUD rings matching the title slide */
+.bg-rings {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.55;
+  overflow: hidden;
+}
+
+.bg-rings .ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(35, 136, 255, 0.22);
+  box-shadow: 0 0 40px rgba(35, 136, 255, 0.08) inset;
+}
+
+.bg-rings .ring.r1 {
+  width: 78vmin; height: 78vmin;
+  border-style: dashed;
+  border-width: 2px;
+  border-color: rgba(35, 136, 255, 0.28);
+  animation: spinCW 46s linear infinite;
+}
+.bg-rings .ring.r2 {
+  width: 58vmin; height: 58vmin;
+  border-width: 1px;
+  border-color: rgba(0, 210, 255, 0.25);
+  animation: spinCCW 34s linear infinite;
+}
+.bg-rings .ring.r3 {
+  width: 96vmin; height: 96vmin;
+  border-style: dotted;
+  border-width: 2px;
+  border-color: rgba(35, 136, 255, 0.18);
+  animation: spinCW 70s linear infinite;
+}
+.bg-rings .ring.r4 {
+  width: 42vmin; height: 42vmin;
+  border-width: 2px;
+  border-color: rgba(0, 210, 255, 0.22);
+  animation: spinCCW 24s linear infinite;
+}
+
+@keyframes spinCW { to { transform: rotate(360deg); } }
+@keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+/* glowing blue orbs */
 body::after {
   content: '';
   position: fixed;
@@ -82,20 +136,19 @@ body::after {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(circle 320px at 12% 20%, rgba(0, 229, 160, 0.12), transparent 70%),
-    radial-gradient(circle 380px at 85% 75%, rgba(0, 184, 255, 0.12), transparent 70%),
-    radial-gradient(circle 300px at 55% 15%, rgba(124, 92, 255, 0.10), transparent 70%),
-    radial-gradient(circle 260px at 30% 85%, rgba(0, 229, 160, 0.08), transparent 70%);
-  animation: orbDrift 28s ease-in-out infinite alternate;
+    radial-gradient(circle 340px at 14% 22%, rgba(35, 136, 255, 0.16), transparent 70%),
+    radial-gradient(circle 400px at 86% 72%, rgba(0, 210, 255, 0.12), transparent 70%),
+    radial-gradient(circle 300px at 60% 12%, rgba(74, 168, 255, 0.12), transparent 70%);
+  animation: orbDrift 26s ease-in-out infinite alternate;
 }
 
 @keyframes orbDrift {
   0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(40px, -30px) scale(1.08); }
-  66%  { transform: translate(-30px, 25px) scale(0.95); }
-  100% { transform: translate(20px, -15px) scale(1.04); }
+  50%  { transform: translate(35px, -25px) scale(1.06); }
+  100% { transform: translate(-25px, 20px) scale(0.96); }
 }
 
+/* circuit trace overlay */
 .bg-circuits {
   position: fixed;
   inset: 0;
@@ -103,28 +156,25 @@ body::after {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.55;
-  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 20%, transparent 90%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 20%, transparent 90%);
+  opacity: 0.6;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 15%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 15%, transparent 90%);
 }
 
 .bg-circuits path {
   fill: none;
-  stroke: rgba(0, 229, 160, 0.35);
+  stroke: rgba(35, 136, 255, 0.38);
   stroke-width: 1;
-  stroke-dasharray: 6 14;
-  animation: traceFlow 14s linear infinite;
+  stroke-dasharray: 7 16;
+  animation: traceFlow 15s linear infinite;
 }
+.bg-circuits path:nth-child(2) { stroke: rgba(0, 210, 255, 0.30); animation-duration: 19s; animation-direction: reverse; }
+.bg-circuits path:nth-child(3) { stroke: rgba(74, 168, 255, 0.24); animation-duration: 23s; }
+.bg-circuits path:nth-child(4) { stroke: rgba(35, 136, 255, 0.22); animation-duration: 17s; animation-direction: reverse; }
+.bg-circuits path:nth-child(5) { stroke: rgba(0, 210, 255, 0.20); animation-duration: 21s; }
+.bg-circuits path:nth-child(6) { stroke: rgba(35, 136, 255, 0.26); animation-duration: 25s; animation-direction: reverse; }
 
-.bg-circuits path:nth-child(2) { stroke: rgba(0, 184, 255, 0.28); animation-duration: 18s; animation-direction: reverse; }
-.bg-circuits path:nth-child(3) { stroke: rgba(124, 92, 255, 0.25); animation-duration: 22s; }
-.bg-circuits path:nth-child(4) { stroke: rgba(0, 229, 160, 0.22); animation-duration: 16s; animation-direction: reverse; }
-.bg-circuits path:nth-child(5) { stroke: rgba(0, 184, 255, 0.20); animation-duration: 20s; }
-.bg-circuits path:nth-child(6) { stroke: rgba(0, 229, 160, 0.28); animation-duration: 24s; animation-direction: reverse; }
-
-@keyframes traceFlow {
-  to { stroke-dashoffset: -200; }
-}
+@keyframes traceFlow { to { stroke-dashoffset: -220; } }
 
 #particlesCanvas {
   position: fixed;
@@ -133,7 +183,7 @@ body::after {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 .scanline {
@@ -144,20 +194,20 @@ body::after {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0, 229, 160, 0.035) 48%,
-    rgba(0, 229, 160, 0.07) 50%,
-    rgba(0, 229, 160, 0.035) 52%,
+    rgba(35, 136, 255, 0.04) 46%,
+    rgba(0, 210, 255, 0.09) 50%,
+    rgba(35, 136, 255, 0.04) 54%,
     transparent 100%
   );
-  background-size: 100% 220px;
+  background-size: 100% 240px;
   background-repeat: no-repeat;
-  animation: scanSweep 9s linear infinite;
-  opacity: 0.55;
+  animation: scanSweep 8.5s linear infinite;
+  opacity: 0.6;
 }
 
 @keyframes scanSweep {
-  0%   { background-position: 0 -220px; }
-  100% { background-position: 0 calc(100vh + 220px); }
+  0%   { background-position: 0 -240px; }
+  100% { background-position: 0 calc(100vh + 240px); }
 }
 
 .bg-pulse {
@@ -165,14 +215,7 @@ body::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 100% 80% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
-  animation: bgHue 20s ease-in-out infinite alternate;
-}
-
-@keyframes bgHue {
-  0%   { filter: hue-rotate(0deg); }
-  50%  { filter: hue-rotate(15deg); }
-  100% { filter: hue-rotate(-10deg); }
+  background: radial-gradient(ellipse 100% 85% at 50% 50%, transparent 38%, rgba(0, 2, 10, 0.62) 100%);
 }
 
 /* ============================================================
@@ -184,15 +227,15 @@ body::after {
   z-index: 100;
   width: 100%;
   max-width: 1400px;
-  margin-bottom: 20px;
-  background: rgba(8, 14, 28, 0.88);
+  margin-bottom: 22px;
+  background: rgba(4, 11, 24, 0.90);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-dim);
   border-top: none;
-  border-radius: 0 0 24px 24px;
+  border-radius: 0 0 22px 22px;
   padding: 0 28px;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 20px rgba(35, 136, 255, 0.08);
 }
 
 .nav-inner {
@@ -206,20 +249,40 @@ body::after {
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.02rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  letter-spacing: 1px;
-  color: #d7ecff;
+  letter-spacing: 1.4px;
+  color: #dcecff;
   text-decoration: none;
   cursor: pointer;
+  line-height: 1.15;
 }
 
-.nav-brand i {
-  color: var(--accent);
-  font-size: 1.35rem;
-  filter: drop-shadow(0 0 10px var(--accent));
+/* Hexagon logo matching the slide */
+.hex-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(35, 136, 255, 0.85));
+  animation: hexPulse 3s ease-in-out infinite;
+}
+@keyframes hexPulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(35, 136, 255, 0.65)); }
+  50% { filter: drop-shadow(0 0 16px rgba(0, 210, 255, 0.95)); }
+}
+
+.nav-brand .brand-text {
+  display: flex;
+  flex-direction: column;
+}
+.nav-brand .brand-text small {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  color: var(--blue-bright);
 }
 
 .nav-links {
@@ -248,29 +311,29 @@ body::after {
 
 .nav-link i {
   font-size: 0.85rem;
-  color: var(--accent-2);
+  color: var(--blue-bright);
   transition: color 0.28s, transform 0.28s;
 }
 
 .nav-link:hover {
   color: #ffffff;
-  background: rgba(0, 229, 160, 0.08);
-  border-color: rgba(0, 229, 160, 0.28);
+  background: rgba(35, 136, 255, 0.10);
+  border-color: rgba(35, 136, 255, 0.35);
 }
 
 .nav-link:hover i {
-  color: var(--accent);
+  color: var(--blue-cyan);
   transform: translateY(-1px);
 }
 
 .nav-link.active {
-  color: #e6fff8;
-  background: linear-gradient(145deg, rgba(0, 229, 160, 0.18), rgba(0, 184, 255, 0.10));
+  color: #ffffff;
+  background: linear-gradient(145deg, rgba(35, 136, 255, 0.28), rgba(0, 210, 255, 0.12));
   border-color: var(--border);
-  box-shadow: 0 0 20px rgba(0, 229, 160, 0.22);
+  box-shadow: 0 0 22px rgba(35, 136, 255, 0.32);
 }
 
-.nav-link.active i { color: var(--accent); }
+.nav-link.active i { color: var(--blue-cyan); }
 
 /* ============================================================
    SECTIONS
@@ -302,9 +365,9 @@ body::after {
   padding: 42px 38px 36px;
   border: 1px solid var(--border);
   box-shadow:
-    0 40px 80px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(0, 229, 160, 0.08) inset,
-    0 0 80px rgba(0, 229, 160, 0.06);
+    0 40px 80px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(35, 136, 255, 0.12) inset,
+    0 0 90px rgba(35, 136, 255, 0.10);
 }
 
 /* ============================================================
@@ -321,15 +384,15 @@ body::after {
 
 .header-left h1 {
   font-family: 'Orbitron', sans-serif;
-  font-size: clamp(1.8rem, 3.2vw, 2.9rem);
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #d7ecff;
-  text-shadow: 0 0 30px rgba(0, 184, 255, 0.55);
-  line-height: 1.1;
+  color: #4aa8ff;
+  text-shadow: 0 0 28px rgba(35, 136, 255, 0.75), 0 0 60px rgba(0, 210, 255, 0.35);
+  line-height: 1.12;
 }
 
 .header-left h1 .chip-icon {
@@ -338,32 +401,32 @@ body::after {
   justify-content: center;
   width: 62px;
   height: 62px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(0, 229, 160, 0.18), rgba(0, 184, 255, 0.10));
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(35, 136, 255, 0.25), rgba(0, 210, 255, 0.08));
   border: 1px solid var(--border);
-  color: var(--accent);
-  font-size: 2.1rem;
-  box-shadow: var(--glow-accent), inset 0 0 18px rgba(0, 229, 160, 0.12);
+  color: var(--blue-cyan);
+  font-size: 2rem;
+  box-shadow: var(--glow-blue), inset 0 0 18px rgba(35, 136, 255, 0.20);
   animation: chipPulse 3.2s ease-in-out infinite;
 }
 
 @keyframes chipPulse {
-  0%, 100% { box-shadow: 0 0 22px rgba(0, 229, 160, 0.35), inset 0 0 18px rgba(0, 229, 160, 0.10); }
-  50% { box-shadow: 0 0 42px rgba(0, 229, 160, 0.75), inset 0 0 26px rgba(0, 229, 160, 0.22); }
+  0%, 100% { box-shadow: 0 0 22px rgba(35, 136, 255, 0.4), inset 0 0 18px rgba(35, 136, 255, 0.15); }
+  50% { box-shadow: 0 0 46px rgba(0, 210, 255, 0.8), inset 0 0 26px rgba(35, 136, 255, 0.28); }
 }
 
 .header-left .subhead {
   margin-top: 14px;
-  font-size: 1.02rem;
+  font-size: 1.0rem;
   color: var(--text-dim);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--blue);
   padding-left: 16px;
   font-weight: 300;
   letter-spacing: 0.3px;
   max-width: 620px;
 }
 
-.header-left .subhead strong { color: var(--accent); font-weight: 600; }
+.header-left .subhead strong { color: var(--blue-cyan); font-weight: 600; }
 
 .header-right { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -373,18 +436,18 @@ body::after {
   gap: 8px;
   padding: 9px 16px;
   border-radius: 100px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  background: rgba(0, 184, 255, 0.08);
-  border: 1px solid rgba(0, 184, 255, 0.28);
-  color: var(--accent-2);
+  background: rgba(35, 136, 255, 0.10);
+  border: 1px solid rgba(35, 136, 255, 0.35);
+  color: var(--blue-bright);
   backdrop-filter: blur(6px);
 }
-.badge.green { background: rgba(0, 229, 160, 0.08); border-color: rgba(0, 229, 160, 0.3); color: var(--accent); }
-.badge.purple { background: rgba(124, 92, 255, 0.10); border-color: rgba(124, 92, 255, 0.32); color: #a996ff; }
-.badge i { font-size: 0.85rem; }
+.badge.cyan { background: rgba(0, 210, 255, 0.08); border-color: rgba(0, 210, 255, 0.35); color: var(--blue-cyan); }
+.badge.deep { background: rgba(10, 61, 145, 0.25); border-color: rgba(74, 168, 255, 0.35); color: #9cc8ff; }
+.badge i { font-size: 0.8rem; }
 
 /* ============================================================
    HERO — SVG MOTHERBOARD
@@ -393,11 +456,12 @@ body::after {
   position: relative;
   margin-bottom: 30px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(8, 14, 26, 0.98), rgba(4, 8, 16, 0.99));
+  background: linear-gradient(160deg, rgba(4, 12, 28, 0.98), rgba(2, 6, 16, 0.99));
   border: 1px solid var(--border-dim);
   box-shadow:
-    inset 0 0 60px rgba(0, 0, 0, 0.8),
-    0 24px 60px rgba(0, 0, 0, 0.6);
+    inset 0 0 70px rgba(0, 0, 0, 0.85),
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(35, 136, 255, 0.08);
   overflow: hidden;
   padding: 22px;
 }
@@ -407,16 +471,16 @@ body::after {
   position: absolute;
   inset: 0;
   background-image:
-    repeating-linear-gradient(90deg, transparent 0 38px, rgba(0, 229, 160, 0.05) 38px 39px),
-    repeating-linear-gradient(0deg, transparent 0 38px, rgba(0, 184, 255, 0.04) 38px 39px);
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(35, 136, 255, 0.06) 38px 39px),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(0, 210, 255, 0.04) 38px 39px);
   pointer-events: none;
-  opacity: 0.7;
+  opacity: 0.75;
   animation: tracePulse 5s ease-in-out infinite;
 }
 
 @keyframes tracePulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
 }
 
 .hero-board-label {
@@ -424,19 +488,19 @@ body::after {
   top: 16px;
   left: 26px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   letter-spacing: 3px;
   color: var(--text-muted);
   text-transform: uppercase;
   z-index: 5;
 }
-.hero-board-label span { color: var(--accent); }
+.hero-board-label span { color: var(--blue-cyan); }
 
 .hero-board-caption {
   position: absolute;
   top: 16px;
   right: 26px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -447,8 +511,8 @@ body::after {
 }
 .hero-board-caption .dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  background: var(--blue-cyan);
+  box-shadow: 0 0 10px var(--blue-cyan);
   animation: dotBlink 1.6s ease-in-out infinite;
 }
 @keyframes dotBlink {
@@ -463,17 +527,17 @@ body::after {
   height: auto;
   display: block;
   border-radius: 18px;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.8));
 }
 
 .marker { cursor: pointer; outline: none; }
 
 .marker .m-label {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Orbitron', sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.8px;
-  fill: #8ba3c7;
+  fill: #6c93c8;
   text-anchor: middle;
   dominant-baseline: middle;
   pointer-events: none;
@@ -481,21 +545,21 @@ body::after {
 }
 
 .marker.active .m-label {
-  fill: #00e5a0;
-  filter: drop-shadow(0 0 10px var(--accent));
+  fill: #4aa8ff;
+  filter: drop-shadow(0 0 10px rgba(35, 136, 255, 0.95));
 }
 
 .marker .part-highlight {
-  fill: rgba(0, 229, 160, 0);
-  stroke: rgba(0, 229, 160, 0);
+  fill: rgba(35, 136, 255, 0);
+  stroke: rgba(35, 136, 255, 0);
   stroke-width: 2;
   transition: fill 0.3s, stroke 0.3s;
   pointer-events: none;
 }
 
 .marker.active .part-highlight {
-  fill: rgba(0, 229, 160, 0.14);
-  stroke: rgba(0, 229, 160, 0.85);
+  fill: rgba(35, 136, 255, 0.16);
+  stroke: rgba(0, 210, 255, 0.9);
   stroke-width: 2.5;
 }
 
@@ -507,11 +571,11 @@ body::after {
   margin-bottom: 30px;
   padding: 30px 26px 26px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(10, 18, 34, 0.98), rgba(6, 12, 24, 0.99));
+  background: linear-gradient(160deg, rgba(5, 14, 32, 0.98), rgba(2, 8, 18, 0.99));
   border: 1px solid var(--border-dim);
   box-shadow:
-    inset 0 0 60px rgba(0, 0, 0, 0.7),
-    0 20px 50px rgba(0, 0, 0, 0.55);
+    inset 0 0 60px rgba(0, 0, 0, 0.75),
+    0 20px 50px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
 
@@ -520,8 +584,8 @@ body::after {
   position: absolute;
   inset: 0;
   background-image:
-    repeating-linear-gradient(90deg, transparent 0 38px, rgba(0, 229, 160, 0.06) 38px 39px),
-    repeating-linear-gradient(0deg, transparent 0 38px, rgba(0, 184, 255, 0.05) 38px 39px);
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(35, 136, 255, 0.06) 38px 39px),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(0, 210, 255, 0.04) 38px 39px);
   pointer-events: none;
   opacity: 0.75;
   animation: tracePulse 5s ease-in-out infinite;
@@ -532,13 +596,13 @@ body::after {
   top: 14px;
   left: 26px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   letter-spacing: 3px;
   color: var(--text-muted);
   text-transform: uppercase;
   z-index: 2;
 }
-.board-label span { color: var(--accent); }
+.board-label span { color: var(--blue-cyan); }
 
 .mobo-grid {
   position: relative;
@@ -551,7 +615,7 @@ body::after {
 
 .component {
   position: relative;
-  background: linear-gradient(155deg, var(--bg-card), #0d1729);
+  background: linear-gradient(155deg, var(--bg-card), #051020);
   border-radius: var(--radius-md);
   padding: 22px 10px 16px;
   display: flex;
@@ -561,8 +625,8 @@ body::after {
   text-align: center;
   gap: 12px;
   cursor: pointer;
-  border: 1.5px solid rgba(90, 130, 190, 0.16);
-  box-shadow: 0 10px 0 #070d18, 0 10px 22px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(70, 130, 210, 0.18);
+  box-shadow: 0 10px 0 #020610, 0 10px 22px rgba(0, 0, 0, 0.5);
   transition:
     transform 0.35s var(--transition),
     border-color 0.35s var(--transition),
@@ -581,7 +645,7 @@ body::after {
   left: -60%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  background: linear-gradient(105deg, transparent, rgba(74, 168, 255, 0.10), transparent);
   transform: skewX(-18deg);
   transition: left 0.65s var(--transition);
   pointer-events: none;
@@ -603,32 +667,32 @@ body::after {
 
 .component:hover {
   transform: translateY(-8px) scale(1.02);
-  border-color: var(--accent);
-  background: linear-gradient(155deg, var(--bg-card-hover), #10203a);
+  border-color: var(--blue);
+  background: linear-gradient(155deg, var(--bg-card-hover), #071c38);
   box-shadow:
-    0 16px 0 #070d18,
-    0 18px 34px rgba(0, 0, 0, 0.6),
-    0 0 26px rgba(0, 229, 160, 0.3);
+    0 16px 0 #020610,
+    0 18px 34px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(35, 136, 255, 0.38);
 }
 .component:hover::after {
-  background: var(--accent);
+  background: var(--blue-cyan);
   opacity: 1;
-  box-shadow: 0 0 10px var(--accent);
+  box-shadow: 0 0 10px var(--blue-cyan);
 }
 
 /* LARGE ICON */
 .component i {
   font-size: 3.1rem;
-  color: #6a89b8;
+  color: #5580b8;
   transition: color 0.35s, transform 0.5s var(--transition), filter 0.35s;
   position: relative;
   z-index: 1;
   line-height: 1;
 }
 .component:hover i {
-  color: var(--accent);
+  color: var(--blue-bright);
   transform: translateY(-2px) scale(1.12);
-  filter: drop-shadow(0 0 12px rgba(0, 229, 160, 0.75));
+  filter: drop-shadow(0 0 14px rgba(35, 136, 255, 0.85));
 }
 
 /* SMALL TEXT */
@@ -636,7 +700,7 @@ body::after {
   font-size: 0.56rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.8px;
   color: var(--text-dim);
   transition: color 0.3s;
   position: relative;
@@ -644,26 +708,26 @@ body::after {
   line-height: 1.25;
   opacity: 0.85;
 }
-.component:hover span { color: #d3e8ff; opacity: 1; }
+.component:hover span { color: #d7ebff; opacity: 1; }
 
 .component.active {
-  background: linear-gradient(155deg, rgba(0, 229, 160, 0.14), #0e1d2e);
-  border-color: var(--accent);
+  background: linear-gradient(155deg, rgba(35, 136, 255, 0.22), #071c38);
+  border-color: var(--blue-cyan);
   box-shadow:
-    0 14px 0 #070d18,
-    0 0 34px rgba(0, 229, 160, 0.55),
-    inset 0 0 26px rgba(0, 229, 160, 0.12);
+    0 14px 0 #020610,
+    0 0 36px rgba(35, 136, 255, 0.6),
+    inset 0 0 26px rgba(0, 210, 255, 0.14);
   transform: translateY(-6px);
 }
 .component.active i {
-  color: var(--accent);
-  filter: drop-shadow(0 0 14px rgba(0, 229, 160, 0.95));
+  color: var(--blue-cyan);
+  filter: drop-shadow(0 0 16px rgba(0, 210, 255, 0.95));
 }
-.component.active span { color: #e4f6ff; opacity: 1; }
+.component.active span { color: #ffffff; opacity: 1; }
 .component.active::after {
-  background: var(--accent);
+  background: var(--blue-cyan);
   opacity: 1;
-  box-shadow: 0 0 12px var(--accent);
+  box-shadow: 0 0 12px var(--blue-cyan);
 }
 
 /* ============================================================
@@ -678,14 +742,14 @@ body::after {
 
 .detail-card {
   position: relative;
-  background: linear-gradient(150deg, rgba(13, 23, 42, 0.96), rgba(8, 15, 28, 0.98));
+  background: linear-gradient(150deg, rgba(6, 16, 36, 0.96), rgba(2, 8, 18, 0.98));
   border-radius: var(--radius-lg);
   padding: 28px 32px;
   border: 1px solid var(--border-dim);
-  border-left: 6px solid rgba(90, 130, 190, 0.35);
+  border-left: 6px solid rgba(70, 130, 210, 0.35);
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.55),
-    inset 0 0 30px rgba(0, 229, 160, 0.02);
+    0 18px 40px rgba(0, 0, 0, 0.6),
+    inset 0 0 30px rgba(35, 136, 255, 0.03);
   overflow: hidden;
   transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s var(--transition);
   scroll-margin-top: 96px;
@@ -693,13 +757,13 @@ body::after {
 
 .detail-card.highlight,
 .detail-card:target {
-  border-left-color: var(--accent);
-  border-color: var(--accent);
+  border-left-color: var(--blue-cyan);
+  border-color: var(--blue);
   box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(0, 229, 160, 0.35),
-    0 0 38px rgba(0, 229, 160, 0.22),
-    inset 0 0 30px rgba(0, 229, 160, 0.08);
+    0 22px 48px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(35, 136, 255, 0.45),
+    0 0 40px rgba(35, 136, 255, 0.28),
+    inset 0 0 30px rgba(0, 210, 255, 0.09);
   transform: translateY(-2px);
 }
 
@@ -708,7 +772,7 @@ body::after {
   position: absolute;
   top: 0; left: 0;
   width: 100%; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 229, 160, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(0, 210, 255, 0.65), transparent);
 }
 
 .detail-header {
@@ -725,58 +789,58 @@ body::after {
   justify-content: center;
   width: 62px;
   height: 62px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(0, 229, 160, 0.16), rgba(0, 184, 255, 0.08));
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(35, 136, 255, 0.22), rgba(0, 210, 255, 0.08));
   border: 1px solid var(--border);
-  color: var(--accent);
+  color: var(--blue-cyan);
   font-size: 1.7rem;
-  box-shadow: var(--glow-accent), inset 0 0 20px rgba(0, 229, 160, 0.10);
+  box-shadow: var(--glow-blue), inset 0 0 20px rgba(35, 136, 255, 0.15);
   flex-shrink: 0;
 }
 
 .detail-titles h2 {
   font-family: 'Orbitron', sans-serif;
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
   font-weight: 600;
-  color: #d9edff;
-  letter-spacing: 0.5px;
+  color: #b9d9ff;
+  letter-spacing: 0.8px;
   margin-bottom: 6px;
 }
 
 .detail-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .tag {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.8px;
   padding: 4px 11px;
   border-radius: 100px;
-  background: rgba(0, 184, 255, 0.10);
-  border: 1px solid rgba(0, 184, 255, 0.25);
-  color: var(--accent-2);
+  background: rgba(35, 136, 255, 0.12);
+  border: 1px solid rgba(35, 136, 255, 0.32);
+  color: var(--blue-bright);
 }
-.tag.green { background: rgba(0, 229, 160, 0.10); border-color: rgba(0, 229, 160, 0.28); color: var(--accent); }
-.tag.purple { background: rgba(124, 92, 255, 0.10); border-color: rgba(124, 92, 255, 0.28); color: #a996ff; }
+.tag.cyan { background: rgba(0, 210, 255, 0.10); border-color: rgba(0, 210, 255, 0.32); color: var(--blue-cyan); }
+.tag.deep { background: rgba(10, 61, 145, 0.25); border-color: rgba(74, 168, 255, 0.32); color: #9cc8ff; }
 
 .detail-text {
   font-size: 1.02rem;
   line-height: 1.75;
-  color: #b9d1ee;
+  color: #b6d2f5;
   font-weight: 300;
 }
-.detail-text strong { color: var(--accent); font-weight: 600; }
+.detail-text strong { color: var(--blue-cyan); font-weight: 600; }
 
 .detail-long {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px dashed rgba(90, 130, 190, 0.22);
+  border-top: 1px dashed rgba(70, 130, 210, 0.25);
   font-size: 0.95rem;
   line-height: 1.75;
-  color: #a9c2e0;
+  color: #9fbfe6;
   font-weight: 300;
 }
-.detail-long strong { color: var(--accent); font-weight: 600; }
+.detail-long strong { color: var(--blue-cyan); font-weight: 600; }
 
 .spec-row {
   display: flex;
@@ -784,13 +848,13 @@ body::after {
   flex-wrap: wrap;
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px dashed rgba(90, 130, 190, 0.22);
+  border-top: 1px dashed rgba(70, 130, 210, 0.25);
 }
 .spec-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(10, 20, 36, 0.85);
+  background: rgba(4, 14, 32, 0.85);
   border: 1px solid var(--border-dim);
   border-radius: 12px;
   padding: 8px 14px;
@@ -798,12 +862,12 @@ body::after {
   color: var(--text-dim);
   transition: 0.3s;
 }
-.spec-chip i { color: var(--accent); font-size: 0.85rem; }
-.spec-chip b { color: #d3e8ff; font-weight: 600; }
+.spec-chip i { color: var(--blue-cyan); font-size: 0.85rem; }
+.spec-chip b { color: #d7ebff; font-weight: 600; }
 .spec-chip:hover {
-  border-color: var(--accent);
+  border-color: var(--blue);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 229, 160, 0.16);
+  box-shadow: 0 6px 18px rgba(35, 136, 255, 0.22);
 }
 
 /* ============================================================
@@ -817,11 +881,11 @@ body::after {
 }
 .stat-card {
   position: relative;
-  background: linear-gradient(150deg, rgba(14, 24, 44, 0.95), rgba(8, 14, 26, 0.98));
+  background: linear-gradient(150deg, rgba(6, 18, 40, 0.95), rgba(2, 8, 18, 0.98));
   border-radius: var(--radius-md);
   padding: 20px 22px;
   border: 1px solid var(--border-dim);
-  box-shadow: 0 8px 0 #060a12, 0 12px 26px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 0 #020610, 0 12px 26px rgba(0, 0, 0, 0.5);
   transition: 0.35s var(--transition);
   overflow: hidden;
 }
@@ -830,16 +894,16 @@ body::after {
   position: absolute;
   top: 0; left: 0;
   width: 4px; height: 100%;
-  background: linear-gradient(180deg, var(--accent), transparent);
-  opacity: 0.8;
+  background: linear-gradient(180deg, var(--blue-cyan), transparent);
+  opacity: 0.85;
 }
 .stat-card:hover {
   transform: translateY(-5px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 0 #060a12, 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 160, 0.16);
+  border-color: var(--blue);
+  box-shadow: 0 12px 0 #020610, 0 18px 34px rgba(0, 0, 0, 0.6), 0 0 24px rgba(35, 136, 255, 0.22);
 }
 .stat-card .label {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 1.4px;
   color: var(--text-muted);
@@ -849,17 +913,17 @@ body::after {
   margin-bottom: 10px;
   font-weight: 600;
 }
-.stat-card .label i { color: var(--accent); font-size: 0.8rem; }
+.stat-card .label i { color: var(--blue-cyan); font-size: 0.8rem; }
 .stat-card .value {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  color: #cfe8ff;
+  color: #cde6ff;
   letter-spacing: 0.5px;
   line-height: 1.2;
 }
 .stat-card .value.small {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-family: 'Inter', sans-serif;
   font-weight: 600;
 }
@@ -880,22 +944,22 @@ body::after {
   gap: 10px;
   padding: 13px 26px;
   border-radius: 100px;
-  border: 1px solid rgba(90, 130, 190, 0.28);
-  background: linear-gradient(150deg, #14203a, #0c1526);
-  color: #cfe3ff;
+  border: 1px solid rgba(70, 130, 210, 0.3);
+  background: linear-gradient(150deg, #0a1c38, #051022);
+  color: #cde3ff;
   font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   letter-spacing: 0.3px;
   cursor: pointer;
   transition: 0.3s var(--transition);
-  box-shadow: 0 6px 0 #060a12, 0 10px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 0 #020610, 0 10px 24px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .btn i {
-  color: var(--accent);
+  color: var(--blue-cyan);
   font-size: 1rem;
   transition: transform 0.4s var(--transition);
 }
@@ -903,29 +967,29 @@ body::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgba(0, 229, 160, 0.14) 50%, transparent 70%);
+  background: linear-gradient(105deg, transparent 30%, rgba(35, 136, 255, 0.18) 50%, transparent 70%);
   transform: translateX(-100%);
   transition: transform 0.6s var(--transition);
 }
 .btn:hover::before { transform: translateX(100%); }
 .btn:hover {
   transform: translateY(-4px);
-  border-color: var(--accent);
+  border-color: var(--blue-cyan);
   color: #ffffff;
-  box-shadow: 0 10px 0 #060a12, 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 229, 160, 0.3);
+  box-shadow: 0 10px 0 #020610, 0 16px 34px rgba(0, 0, 0, 0.6), 0 0 26px rgba(35, 136, 255, 0.35);
 }
 .btn:hover i { transform: scale(1.18) rotate(-8deg); }
 .btn:active {
   transform: translateY(2px);
-  box-shadow: 0 3px 0 #060a12, 0 6px 14px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 3px 0 #020610, 0 6px 14px rgba(0, 0, 0, 0.55);
 }
 .btn.primary {
-  background: linear-gradient(145deg, rgba(0, 229, 160, 0.18), rgba(0, 184, 255, 0.10));
+  background: linear-gradient(145deg, rgba(35, 136, 255, 0.28), rgba(0, 210, 255, 0.10));
   border-color: var(--border);
-  color: #e0fff6;
+  color: #eaf6ff;
 }
 .btn.primary:hover {
-  background: linear-gradient(145deg, rgba(0, 229, 160, 0.26), rgba(0, 184, 255, 0.15));
+  background: linear-gradient(145deg, rgba(35, 136, 255, 0.4), rgba(0, 210, 255, 0.16));
 }
 
 /* ============================================================
@@ -933,9 +997,9 @@ body::after {
 ============================================================ */
 .footer-note {
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  border-top: 1px solid rgba(90, 130, 190, 0.14);
+  border-top: 1px solid rgba(70, 130, 210, 0.16);
   padding-top: 22px;
   letter-spacing: 0.3px;
   display: flex;
@@ -944,15 +1008,15 @@ body::after {
   gap: 8px;
   flex-wrap: wrap;
 }
-.footer-note i { color: var(--accent); }
+.footer-note i { color: var(--blue-cyan); }
 .footer-note .kbd {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(0, 229, 160, 0.10);
-  border: 1px solid rgba(0, 229, 160, 0.25);
-  color: var(--accent);
-  font-size: 0.72rem;
+  background: rgba(35, 136, 255, 0.12);
+  border: 1px solid rgba(35, 136, 255, 0.3);
+  color: var(--blue-cyan);
+  font-size: 0.7rem;
   font-weight: 600;
   font-family: 'Orbitron', monospace;
 }
@@ -967,38 +1031,38 @@ body::after {
   margin-top: 26px;
 }
 .about-card {
-  background: linear-gradient(150deg, rgba(14, 24, 44, 0.95), rgba(8, 14, 26, 0.98));
+  background: linear-gradient(150deg, rgba(6, 18, 40, 0.95), rgba(2, 8, 18, 0.98));
   border-radius: var(--radius-md);
   padding: 26px 22px;
   border: 1px solid var(--border-dim);
-  box-shadow: 0 8px 0 #060a12, 0 12px 26px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 0 #020610, 0 12px 26px rgba(0, 0, 0, 0.5);
   transition: 0.35s var(--transition);
 }
 .about-card:hover {
   transform: translateY(-5px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 0 #060a12, 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 160, 0.16);
+  border-color: var(--blue);
+  box-shadow: 0 12px 0 #020610, 0 18px 34px rgba(0, 0, 0, 0.6), 0 0 24px rgba(35, 136, 255, 0.22);
 }
 .about-card .ac-icon {
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.4rem;
-  color: var(--accent);
-  background: linear-gradient(145deg, rgba(0, 229, 160, 0.16), rgba(0, 184, 255, 0.08));
+  color: var(--blue-cyan);
+  background: linear-gradient(145deg, rgba(35, 136, 255, 0.22), rgba(0, 210, 255, 0.08));
   border: 1px solid var(--border);
   margin-bottom: 16px;
-  box-shadow: var(--glow-accent);
+  box-shadow: var(--glow-blue);
 }
 .about-card h3 {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.1rem;
-  color: #d9edff;
+  font-size: 1.02rem;
+  color: #b9d9ff;
   margin-bottom: 10px;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.6px;
 }
 .about-card p {
   font-size: 0.9rem;
@@ -1006,7 +1070,7 @@ body::after {
   color: var(--text-dim);
   font-weight: 300;
 }
-.about-card p strong { color: var(--accent); font-weight: 600; }
+.about-card p strong { color: var(--blue-cyan); font-weight: 600; }
 
 .contact-grid {
   display: grid;
@@ -1020,26 +1084,26 @@ body::after {
 
 .contact-info-card,
 .contact-form-card {
-  background: linear-gradient(150deg, rgba(14, 24, 44, 0.95), rgba(8, 14, 26, 0.98));
+  background: linear-gradient(150deg, rgba(6, 18, 40, 0.95), rgba(2, 8, 18, 0.98));
   border-radius: var(--radius-md);
   padding: 28px 24px;
   border: 1px solid var(--border-dim);
-  box-shadow: 0 8px 0 #060a12, 0 12px 26px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 0 #020610, 0 12px 26px rgba(0, 0, 0, 0.5);
 }
 .contact-info-card h3,
 .contact-form-card h3 {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.15rem;
-  color: #d9edff;
+  font-size: 1.08rem;
+  color: #b9d9ff;
   margin-bottom: 18px;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.6px;
 }
 .contact-line {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 13px 0;
-  border-bottom: 1px dashed rgba(90, 130, 190, 0.2);
+  border-bottom: 1px dashed rgba(70, 130, 210, 0.2);
   color: var(--text-dim);
   font-size: 0.92rem;
 }
@@ -1048,21 +1112,21 @@ body::after {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(0, 229, 160, 0.10);
-  border: 1px solid rgba(0, 229, 160, 0.25);
-  color: var(--accent);
+  background: rgba(35, 136, 255, 0.12);
+  border: 1px solid rgba(35, 136, 255, 0.3);
+  color: var(--blue-cyan);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.95rem;
   flex-shrink: 0;
 }
-.contact-line b { color: #d3e8ff; font-weight: 600; }
+.contact-line b { color: #d7ebff; font-weight: 600; }
 
 .form-group { margin-bottom: 16px; }
 .form-group label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 1.2px;
   color: var(--text-muted);
@@ -1072,7 +1136,7 @@ body::after {
 .form-group input,
 .form-group textarea {
   width: 100%;
-  background: rgba(8, 15, 28, 0.9);
+  background: rgba(3, 10, 22, 0.9);
   border: 1px solid var(--border-dim);
   border-radius: 12px;
   padding: 12px 14px;
@@ -1084,15 +1148,15 @@ body::after {
 }
 .form-group input:focus,
 .form-group textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.12);
+  border-color: var(--blue-cyan);
+  box-shadow: 0 0 0 3px rgba(35, 136, 255, 0.16);
 }
 .form-group textarea { resize: vertical; min-height: 100px; }
 
 .form-status {
   margin-top: 12px;
   font-size: 0.85rem;
-  color: var(--accent);
+  color: var(--blue-cyan);
   min-height: 20px;
 }
 
@@ -1115,10 +1179,11 @@ body::after {
   .nav-inner { height: 60px; }
   .nav-link { padding: 8px 12px; font-size: 0.78rem; }
   .nav-link span { display: none; }
+  .nav-brand .brand-text small { display: none; }
 }
 @media (max-width: 520px) {
   body { padding: 0 10px 40px; }
-  .project-container { padding: 22px 14px; border-radius: 22px; }
+  .project-container { padding: 22px 14px; border-radius: 20px; }
   .mobo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .component { min-height: 118px; padding: 18px 8px 12px; gap: 10px; }
   .component i { font-size: 2.3rem; }
@@ -1143,6 +1208,13 @@ body::after {
 <body>
 
 <!-- ================= ANIMATED BACKGROUND LAYERS ================= -->
+<div class="bg-rings" aria-hidden="true">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+  <div class="ring r4"></div>
+</div>
+
 <svg class="bg-circuits" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 1440 900">
   <path d="M-40 140 H220 V260 H420 V180 H760 V320 H1040 V200 H1480"/>
   <path d="M-40 720 H160 V600 H380 V700 H720 V560 H1000 V680 H1480"/>
@@ -1160,8 +1232,16 @@ body::after {
 <nav class="navbar" aria-label="Main navigation">
   <div class="nav-inner">
     <a class="nav-brand" data-nav="home" role="button" tabindex="0">
-      <i class="fas fa-microchip"></i>
-      <span>MOTHERBOARD</span>
+      <!-- Hexagon logo matching the title slide -->
+      <svg class="hex-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="32,4 56,18 56,46 32,60 8,46 8,18"
+                 fill="none" stroke="#2388ff" stroke-width="5"
+                 stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">
+        THE CORE<br>INNOVATORS
+        <small>COA MINI PROJECT</small>
+      </span>
     </a>
     <div class="nav-links">
       <button class="nav-link active" data-nav="home" type="button">
@@ -1186,17 +1266,18 @@ body::after {
       <div class="header-left">
         <h1>
           <span class="chip-icon"><i class="fas fa-microchip"></i></span>
-          MOTHERBOARD<br>DEEP DIVE
+          INSTRUCTIONS ABOUT<br>THE MOTHERBOARD
         </h1>
         <p class="subhead">
-          An interactive exploration of the <strong>printed circuit board</strong> that connects every component.
+          <strong>The Core Innovators</strong> — COA Mini Project.
+          An interactive guide to the <strong>printed circuit board</strong> that connects every component.
           All component descriptions are shown below — click any part on the board or any category above to jump straight to its full text.
         </p>
       </div>
       <div class="header-right">
-        <span class="badge green"><i class="fas fa-circle-check"></i> 12 Modules</span>
+        <span class="badge cyan"><i class="fas fa-circle-check"></i> 12 Modules</span>
         <span class="badge"><i class="fas fa-bolt"></i> All Descriptions Shown</span>
-        <span class="badge purple"><i class="fas fa-arrow-down"></i> Click to Scroll</span>
+        <span class="badge deep"><i class="fas fa-arrow-down"></i> Click to Scroll</span>
       </div>
     </header>
 
@@ -1208,18 +1289,18 @@ body::after {
       <svg class="mobo-svg" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Motherboard diagram with clickable parts">
         <defs>
           <linearGradient id="boardGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0a1a2e"/>
-            <stop offset="55%" stop-color="#071323"/>
-            <stop offset="100%" stop-color="#040c18"/>
+            <stop offset="0%" stop-color="#0a1e3c"/>
+            <stop offset="55%" stop-color="#06152c"/>
+            <stop offset="100%" stop-color="#030b18"/>
           </linearGradient>
           <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#9fb4cc"/>
-            <stop offset="45%" stop-color="#6a7f97"/>
-            <stop offset="100%" stop-color="#3d4d63"/>
+            <stop offset="0%" stop-color="#9cc2ea"/>
+            <stop offset="45%" stop-color="#5f8bb8"/>
+            <stop offset="100%" stop-color="#2f4f77"/>
           </linearGradient>
           <linearGradient id="metalDark" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3b4a60"/>
-            <stop offset="100%" stop-color="#1b2537"/>
+            <stop offset="0%" stop-color="#2d4668"/>
+            <stop offset="100%" stop-color="#132238"/>
           </linearGradient>
           <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#ffe08a"/>
@@ -1227,15 +1308,15 @@ body::after {
             <stop offset="100%" stop-color="#9c741d"/>
           </linearGradient>
           <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#243349"/>
-            <stop offset="100%" stop-color="#0f1828"/>
+            <stop offset="0%" stop-color="#1b3558"/>
+            <stop offset="100%" stop-color="#0a1a30"/>
           </linearGradient>
         </defs>
 
         <!-- PCB BASE -->
-        <rect x="20" y="20" width="860" height="520" rx="18" fill="url(#boardGrad)" stroke="#1d3350" stroke-width="2"/>
-        <rect x="26" y="26" width="848" height="508" rx="14" fill="none" stroke="rgba(0,229,160,0.14)" stroke-width="1"/>
-        <g fill="#0a1322" stroke="#2a3f5e" stroke-width="1.5">
+        <rect x="20" y="20" width="860" height="520" rx="18" fill="url(#boardGrad)" stroke="#1c4170" stroke-width="2"/>
+        <rect x="26" y="26" width="848" height="508" rx="14" fill="none" stroke="rgba(35,136,255,0.20)" stroke-width="1"/>
+        <g fill="#071226" stroke="#2a4f7c" stroke-width="1.5">
           <circle cx="48" cy="48" r="10"/><circle cx="852" cy="48" r="10"/>
           <circle cx="48" cy="512" r="10"/><circle cx="852" cy="512" r="10"/>
         </g>
@@ -1252,42 +1333,42 @@ body::after {
         <!-- CPU SOCKET -->
         <g class="marker" data-component="cpu" tabindex="0" role="button" aria-label="CPU Socket">
           <rect class="part-highlight" x="296" y="186" width="158" height="158" rx="10"/>
-          <rect x="300" y="190" width="150" height="150" rx="8" fill="#101c2f" stroke="#2c4666" stroke-width="2"/>
-          <rect x="312" y="202" width="126" height="126" rx="4" fill="#0c1626"/>
+          <rect x="300" y="190" width="150" height="150" rx="8" fill="#0a1a30" stroke="#2b5585" stroke-width="2"/>
+          <rect x="312" y="202" width="126" height="126" rx="4" fill="#061224"/>
           <rect x="332" y="222" width="86" height="86" rx="6" fill="url(#chipGrad)" stroke="url(#metalGrad)" stroke-width="1.5"/>
-          <rect x="346" y="236" width="58" height="58" rx="4" fill="#0a1220" stroke="rgba(0,229,160,0.4)" stroke-width="1"/>
-          <polygon points="332,222 352,222 332,242" fill="url(#goldGrad)" opacity="0.85"/>
+          <rect x="346" y="236" width="58" height="58" rx="4" fill="#040d1a" stroke="rgba(35,136,255,0.5)" stroke-width="1"/>
+          <polygon points="332,222 352,222 332,242" fill="url(#goldGrad)" opacity="0.9"/>
           <text class="m-label" x="375" y="168">CPU</text>
-          <text x="375" y="360" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">SOCKET LGA</text>
+          <text x="375" y="360" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#4f6f99" letter-spacing="2">SOCKET LGA</text>
         </g>
 
         <!-- RAM SLOTS -->
         <g class="marker" data-component="ram" tabindex="0" role="button" aria-label="RAM Slots">
           <rect class="part-highlight" x="474" y="64" width="140" height="162" rx="8"/>
-          <rect x="480" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <rect x="514" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <rect x="548" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <rect x="582" y="70" width="26" height="150" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <g fill="url(#goldGrad)" opacity="0.75">
+          <rect x="480" y="70" width="26" height="150" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <rect x="514" y="70" width="26" height="150" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <rect x="548" y="70" width="26" height="150" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <rect x="582" y="70" width="26" height="150" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <g fill="url(#goldGrad)" opacity="0.8">
             <rect x="483" y="80" width="20" height="4"/><rect x="483" y="88" width="20" height="4"/><rect x="483" y="96" width="20" height="4"/>
             <rect x="517" y="80" width="20" height="4"/><rect x="517" y="88" width="20" height="4"/><rect x="517" y="96" width="20" height="4"/>
             <rect x="551" y="80" width="20" height="4"/><rect x="551" y="88" width="20" height="4"/><rect x="551" y="96" width="20" height="4"/>
             <rect x="585" y="80" width="20" height="4"/><rect x="585" y="88" width="20" height="4"/><rect x="585" y="96" width="20" height="4"/>
           </g>
-          <g fill="#2c4666">
+          <g fill="#2b5585">
             <rect x="476" y="64" width="6" height="10" rx="2"/><rect x="476" y="216" width="6" height="10" rx="2"/>
             <rect x="606" y="64" width="6" height="10" rx="2"/><rect x="606" y="216" width="6" height="10" rx="2"/>
           </g>
           <text class="m-label" x="545" y="46">RAM</text>
-          <text x="545" y="250" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">DIMM A1 / B1</text>
+          <text x="545" y="250" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#4f6f99" letter-spacing="2">DIMM A1 / B1</text>
         </g>
 
         <!-- PCIe x16 -->
         <g class="marker" data-component="pcie" tabindex="0" role="button" aria-label="PCIe x16 Slot">
           <rect class="part-highlight" x="636" y="256" width="198" height="32" rx="6"/>
-          <rect x="640" y="260" width="190" height="24" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <rect x="668" y="264" width="150" height="16" rx="2" fill="#0a1220"/>
-          <g fill="url(#goldGrad)" opacity="0.8">
+          <rect x="640" y="260" width="190" height="24" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <rect x="668" y="264" width="150" height="16" rx="2" fill="#061224"/>
+          <g fill="url(#goldGrad)" opacity="0.85">
             <rect x="672" y="268" width="4" height="8"/><rect x="680" y="268" width="4" height="8"/>
             <rect x="688" y="268" width="4" height="8"/><rect x="696" y="268" width="4" height="8"/>
             <rect x="704" y="268" width="4" height="8"/><rect x="712" y="268" width="4" height="8"/>
@@ -1298,31 +1379,31 @@ body::after {
             <rect x="784" y="268" width="4" height="8"/><rect x="792" y="268" width="4" height="8"/>
             <rect x="800" y="268" width="4" height="8"/>
           </g>
-          <rect x="826" y="262" width="8" height="20" rx="2" fill="#3d4d63"/>
+          <rect x="826" y="262" width="8" height="20" rx="2" fill="#2f4f77"/>
           <text class="m-label" x="735" y="340">PCIe</text>
-          <text x="735" y="306" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">PCIE 5.0 x16</text>
+          <text x="735" y="306" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#4f6f99" letter-spacing="2">PCIE 5.0 x16</text>
         </g>
 
         <!-- CHIPSET -->
         <g class="marker" data-component="chipset" tabindex="0" role="button" aria-label="Chipset">
           <rect class="part-highlight" x="646" y="376" width="158" height="108" rx="12"/>
-          <rect x="650" y="380" width="150" height="100" rx="10" fill="url(#metalDark)" stroke="#3d4d63" stroke-width="2"/>
-          <g stroke="#566a86" stroke-width="2">
+          <rect x="650" y="380" width="150" height="100" rx="10" fill="url(#metalDark)" stroke="#2f4f77" stroke-width="2"/>
+          <g stroke="#416a99" stroke-width="2">
             <line x1="668" y1="392" x2="668" y2="468"/><line x1="684" y1="392" x2="684" y2="468"/>
             <line x1="700" y1="392" x2="700" y2="468"/><line x1="716" y1="392" x2="716" y2="468"/>
             <line x1="732" y1="392" x2="732" y2="468"/><line x1="748" y1="392" x2="748" y2="468"/>
             <line x1="764" y1="392" x2="764" y2="468"/><line x1="780" y1="392" x2="780" y2="468"/>
           </g>
-          <rect x="660" y="410" width="130" height="40" rx="6" fill="#101c2f" stroke="rgba(0,229,160,0.35)" stroke-width="1"/>
-          <text x="725" y="435" text-anchor="middle" font-family="Orbitron" font-size="12" fill="#00e5a0" letter-spacing="2">CHIPSET</text>
+          <rect x="660" y="410" width="130" height="40" rx="6" fill="#0a1a30" stroke="rgba(0,210,255,0.45)" stroke-width="1"/>
+          <text x="725" y="435" text-anchor="middle" font-family="Orbitron" font-size="12" fill="#4aa8ff" letter-spacing="2">CHIPSET</text>
           <text class="m-label" x="725" y="508">CHIPSET</text>
         </g>
 
         <!-- VRM -->
         <g class="marker" data-component="vrm" tabindex="0" role="button" aria-label="VRM Power">
           <rect class="part-highlight" x="86" y="66" width="168" height="68" rx="10"/>
-          <rect x="90" y="70" width="160" height="60" rx="8" fill="url(#metalDark)" stroke="#3d4d63" stroke-width="2"/>
-          <g stroke="#566a86" stroke-width="2">
+          <rect x="90" y="70" width="160" height="60" rx="8" fill="url(#metalDark)" stroke="#2f4f77" stroke-width="2"/>
+          <g stroke="#416a99" stroke-width="2">
             <line x1="108" y1="80" x2="108" y2="120"/><line x1="124" y1="80" x2="124" y2="120"/>
             <line x1="140" y1="80" x2="140" y2="120"/><line x1="156" y1="80" x2="156" y2="120"/>
             <line x1="172" y1="80" x2="172" y2="120"/><line x1="188" y1="80" x2="188" y2="120"/>
@@ -1330,75 +1411,75 @@ body::after {
             <line x1="236" y1="80" x2="236" y2="120"/>
           </g>
           <text class="m-label" x="170" y="48">VRM</text>
-          <text x="170" y="152" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">VRM 12+2</text>
+          <text x="170" y="152" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#4f6f99" letter-spacing="2">VRM 12+2</text>
         </g>
 
         <!-- M.2 -->
         <g class="marker" data-component="m2" tabindex="0" role="button" aria-label="M.2 Slot">
           <rect class="part-highlight" x="106" y="346" width="188" height="66" rx="6"/>
-          <rect x="110" y="350" width="180" height="22" rx="3" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <rect x="110" y="386" width="180" height="22" rx="3" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <rect x="120" y="356" width="120" height="10" rx="2" fill="#0a1220"/>
-          <rect x="120" y="392" width="120" height="10" rx="2" fill="#0a1220"/>
-          <circle cx="282" cy="361" r="5" fill="#3d4d63"/>
-          <circle cx="282" cy="397" r="5" fill="#3d4d63"/>
+          <rect x="110" y="350" width="180" height="22" rx="3" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <rect x="110" y="386" width="180" height="22" rx="3" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <rect x="120" y="356" width="120" height="10" rx="2" fill="#061224"/>
+          <rect x="120" y="392" width="120" height="10" rx="2" fill="#061224"/>
+          <circle cx="282" cy="361" r="5" fill="#2f4f77"/>
+          <circle cx="282" cy="397" r="5" fill="#2f4f77"/>
           <text class="m-label" x="200" y="456">M.2</text>
-          <text x="200" y="436" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#5a7194" letter-spacing="2">M.2 NVME</text>
+          <text x="200" y="436" text-anchor="middle" font-family="Orbitron" font-size="11" fill="#4f6f99" letter-spacing="2">M.2 NVME</text>
         </g>
 
         <!-- 24-PIN ATX -->
         <g class="marker" data-component="atx" tabindex="0" role="button" aria-label="24-pin ATX">
           <rect class="part-highlight" x="796" y="116" width="48" height="118" rx="7"/>
-          <rect x="800" y="120" width="40" height="110" rx="5" fill="#132238" stroke="#2c4666" stroke-width="2"/>
-          <g fill="url(#goldGrad)" opacity="0.8">
+          <rect x="800" y="120" width="40" height="110" rx="5" fill="#0c2038" stroke="#2b5585" stroke-width="2"/>
+          <g fill="url(#goldGrad)" opacity="0.85">
             <rect x="806" y="128" width="28" height="6" rx="1"/><rect x="806" y="140" width="28" height="6" rx="1"/>
             <rect x="806" y="152" width="28" height="6" rx="1"/><rect x="806" y="164" width="28" height="6" rx="1"/>
             <rect x="806" y="176" width="28" height="6" rx="1"/><rect x="806" y="188" width="28" height="6" rx="1"/>
             <rect x="806" y="200" width="28" height="6" rx="1"/><rect x="806" y="212" width="28" height="6" rx="1"/>
           </g>
           <text class="m-label" x="820" y="88">ATX</text>
-          <text x="820" y="255" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">24-PIN</text>
+          <text x="820" y="255" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#4f6f99" letter-spacing="2">24-PIN</text>
         </g>
 
         <!-- SATA -->
         <g class="marker" data-component="sata" tabindex="0" role="button" aria-label="SATA Ports">
           <rect class="part-highlight" x="656" y="146" width="68" height="90" rx="6"/>
-          <g fill="#132238" stroke="#2c4666" stroke-width="1.5">
+          <g fill="#0c2038" stroke="#2b5585" stroke-width="1.5">
             <rect x="660" y="150" width="60" height="16" rx="3"/>
             <rect x="660" y="172" width="60" height="16" rx="3"/>
             <rect x="660" y="194" width="60" height="16" rx="3"/>
             <rect x="660" y="216" width="60" height="16" rx="3"/>
           </g>
-          <g fill="#0a1220">
+          <g fill="#061224">
             <rect x="666" y="154" width="40" height="8" rx="1"/>
             <rect x="666" y="176" width="40" height="8" rx="1"/>
             <rect x="666" y="198" width="40" height="8" rx="1"/>
             <rect x="666" y="220" width="40" height="8" rx="1"/>
           </g>
           <text class="m-label" x="690" y="104">SATA</text>
-          <text x="690" y="250" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">SATA III</text>
+          <text x="690" y="250" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#4f6f99" letter-spacing="2">SATA III</text>
         </g>
 
         <!-- BIOS -->
         <g class="marker" data-component="bios" tabindex="0" role="button" aria-label="BIOS Chip">
           <rect class="part-highlight" x="426" y="396" width="78" height="48" rx="6"/>
-          <rect x="430" y="400" width="70" height="40" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
-          <g fill="url(#goldGrad)" opacity="0.85">
+          <rect x="430" y="400" width="70" height="40" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
+          <g fill="url(#goldGrad)" opacity="0.9">
             <rect x="436" y="404" width="4" height="32"/><rect x="444" y="404" width="4" height="32"/>
             <rect x="452" y="404" width="4" height="32"/><rect x="460" y="404" width="4" height="32"/>
             <rect x="468" y="404" width="4" height="32"/><rect x="476" y="404" width="4" height="32"/>
             <rect x="484" y="404" width="4" height="32"/><rect x="492" y="404" width="4" height="32"/>
           </g>
-          <circle cx="438" cy="408" r="3" fill="#0a1220"/>
+          <circle cx="438" cy="408" r="3" fill="#061224"/>
           <text class="m-label" x="465" y="486">BIOS</text>
-          <text x="465" y="460" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">BIOS</text>
+          <text x="465" y="460" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#4f6f99" letter-spacing="2">BIOS</text>
         </g>
 
         <!-- REAR I/O -->
         <g class="marker" data-component="io" tabindex="0" role="button" aria-label="Rear I/O">
           <rect class="part-highlight" x="26" y="186" width="58" height="188" rx="8"/>
-          <rect x="30" y="190" width="50" height="180" rx="6" fill="#0d1828" stroke="#2c4666" stroke-width="2"/>
-          <g fill="#1b2b44">
+          <rect x="30" y="190" width="50" height="180" rx="6" fill="#07162a" stroke="#2b5585" stroke-width="2"/>
+          <g fill="#122a48">
             <rect x="38" y="200" width="34" height="16" rx="3"/>
             <rect x="38" y="224" width="34" height="16" rx="3"/>
             <rect x="38" y="248" width="34" height="16" rx="3"/>
@@ -1407,20 +1488,20 @@ body::after {
             <rect x="38" y="320" width="34" height="16" rx="3"/>
             <rect x="38" y="344" width="34" height="16" rx="3"/>
           </g>
-          <g fill="#00b8ff" opacity="0.55">
+          <g fill="#00d2ff" opacity="0.65">
             <circle cx="46" cy="208" r="2.5"/><circle cx="46" cy="232" r="2.5"/>
             <circle cx="46" cy="256" r="2.5"/><circle cx="46" cy="280" r="2.5"/>
             <circle cx="46" cy="304" r="2.5"/><circle cx="46" cy="328" r="2.5"/>
             <circle cx="46" cy="352" r="2.5"/>
           </g>
           <text class="m-label" x="112" y="284">I/O</text>
-          <text x="55" y="392" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">REAR I/O</text>
+          <text x="55" y="392" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#4f6f99" letter-spacing="2">REAR I/O</text>
         </g>
 
         <!-- FAN HEADERS -->
         <g class="marker" data-component="fan" tabindex="0" role="button" aria-label="Fan Headers">
           <rect class="part-highlight" x="266" y="436" width="34" height="54" rx="5"/>
-          <g fill="#132238" stroke="#2c4666" stroke-width="1.2">
+          <g fill="#0c2038" stroke="#2b5585" stroke-width="1.2">
             <rect x="270" y="440" width="26" height="10" rx="2"/>
             <rect x="270" y="458" width="26" height="10" rx="2"/>
             <rect x="270" y="476" width="26" height="10" rx="2"/>
@@ -1431,13 +1512,13 @@ body::after {
             <rect x="274" y="480" width="4" height="4"/><rect x="282" y="480" width="4" height="4"/><rect x="290" y="480" width="4" height="4"/>
           </g>
           <text class="m-label" x="283" y="520">FAN</text>
-          <text x="283" y="505" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">FAN</text>
+          <text x="283" y="505" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#4f6f99" letter-spacing="2">FAN</text>
         </g>
 
         <!-- FRONT PANEL -->
         <g class="marker" data-component="front" tabindex="0" role="button" aria-label="Front Panel">
           <rect class="part-highlight" x="346" y="486" width="108" height="34" rx="6"/>
-          <rect x="350" y="490" width="100" height="26" rx="4" fill="#132238" stroke="#2c4666" stroke-width="1.5"/>
+          <rect x="350" y="490" width="100" height="26" rx="4" fill="#0c2038" stroke="#2b5585" stroke-width="1.5"/>
           <g fill="url(#goldGrad)">
             <rect x="358" y="496" width="4" height="14"/><rect x="366" y="496" width="4" height="14"/>
             <rect x="374" y="496" width="4" height="14"/><rect x="382" y="496" width="4" height="14"/>
@@ -1447,7 +1528,7 @@ body::after {
             <rect x="438" y="496" width="4" height="14"/>
           </g>
           <text class="m-label" x="400" y="548">FRONT</text>
-          <text x="400" y="536" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#5a7194" letter-spacing="2">FRONT PANEL</text>
+          <text x="400" y="536" text-anchor="middle" font-family="Orbitron" font-size="10" fill="#4f6f99" letter-spacing="2">FRONT PANEL</text>
         </g>
       </svg>
     </section>
@@ -1536,7 +1617,7 @@ body::after {
 
     <footer class="footer-note">
       <i class="fas fa-microchip"></i>
-      Motherboard Interactive Project — all component text is displayed below. Click the board or categories to jump to any module.
+      The Core Innovators — COA Mini Project. All component text is displayed below. Click the board or categories to jump to any module.
     </footer>
 
   </div>
@@ -1556,8 +1637,8 @@ body::after {
         </p>
       </div>
       <div class="header-right">
-        <span class="badge green"><i class="fas fa-code"></i> HTML / CSS / JS</span>
-        <span class="badge purple"><i class="fas fa-lightbulb"></i> Educational</span>
+        <span class="badge cyan"><i class="fas fa-code"></i> HTML / CSS / JS</span>
+        <span class="badge deep"><i class="fas fa-lightbulb"></i> Educational</span>
       </div>
     </header>
 
@@ -1585,7 +1666,7 @@ body::after {
     </div>
 
     <footer class="footer-note" style="margin-top: 30px;">
-      <i class="fas fa-microchip"></i> Motherboard Interactive Deep Dive — built with pure HTML, CSS &amp; JavaScript.
+      <i class="fas fa-microchip"></i> The Core Innovators — COA Mini Project. Built with pure HTML, CSS &amp; JavaScript.
     </footer>
   </div>
 </section>
@@ -1604,17 +1685,17 @@ body::after {
         </p>
       </div>
       <div class="header-right">
-        <span class="badge green"><i class="fas fa-clock"></i> Fast Reply</span>
-        <span class="badge purple"><i class="fas fa-comment"></i> Feedback Welcome</span>
+        <span class="badge cyan"><i class="fas fa-clock"></i> Fast Reply</span>
+        <span class="badge deep"><i class="fas fa-comment"></i> Feedback Welcome</span>
       </div>
     </header>
 
     <div class="contact-grid">
       <div class="contact-info-card">
-        <h3><i class="fas fa-address-book" style="color: var(--accent); margin-right: 8px;"></i> Contact Information</h3>
+        <h3><i class="fas fa-address-book" style="color: var(--blue-cyan); margin-right: 8px;"></i> Contact Information</h3>
         <div class="contact-line">
           <i class="fas fa-envelope"></i>
-          <div><b>Email:</b> support@motherboardexplorer.dev</div>
+          <div><b>Email:</b> coreinnovators@motherboard.dev</div>
         </div>
         <div class="contact-line">
           <i class="fas fa-phone"></i>
@@ -1631,7 +1712,7 @@ body::after {
       </div>
 
       <div class="contact-form-card">
-        <h3><i class="fas fa-paper-plane" style="color: var(--accent); margin-right: 8px;"></i> Send a Message</h3>
+        <h3><i class="fas fa-paper-plane" style="color: var(--blue-cyan); margin-right: 8px;"></i> Send a Message</h3>
         <form id="contactForm">
           <div class="form-group">
             <label for="cfName">Your Name</label>
@@ -1654,7 +1735,7 @@ body::after {
     </div>
 
     <footer class="footer-note" style="margin-top: 30px;">
-      <i class="fas fa-microchip"></i> Motherboard Interactive Deep Dive — we'd love to hear from you.
+      <i class="fas fa-microchip"></i> The Core Innovators — COA Mini Project. We'd love to hear from you.
     </footer>
   </div>
 </section>
@@ -1888,7 +1969,7 @@ body::after {
   }
 
   /* ============================================================
-     FLOATING PARTICLES CANVAS
+     FLOATING PARTICLES CANVAS (blue / cyan)
   ============================================================ */
   function initParticles() {
     const canvas = document.getElementById('particlesCanvas');
@@ -1897,7 +1978,7 @@ body::after {
     let W = canvas.width = window.innerWidth;
     let H = canvas.height = window.innerHeight;
 
-    const COLORS = ['0, 229, 160', '0, 184, 255', '124, 92, 255'];
+    const COLORS = ['35, 136, 255', '0, 210, 255', '74, 168, 255'];
     const PARTICLE_COUNT = Math.min(70, Math.floor((W * H) / 22000));
     const particles = [];
 
@@ -1909,7 +1990,7 @@ body::after {
         vx: (Math.random() - 0.5) * 0.35,
         vy: (Math.random() - 0.5) * 0.35,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        alpha: Math.random() * 0.5 + 0.2,
+        alpha: Math.random() * 0.5 + 0.25,
         pulse: Math.random() * Math.PI * 2,
         pulseSpeed: 0.01 + Math.random() * 0.02
       });
@@ -1931,10 +2012,10 @@ body::after {
           const dx = p1.x - p2.x;
           const dy = p1.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 130) {
-            const opacity = (1 - dist / 130) * 0.12;
+          if (dist < 140) {
+            const opacity = (1 - dist / 140) * 0.16;
             ctx.strokeStyle = `rgba(${p1.color}, ${opacity})`;
-            ctx.lineWidth = 0.7;
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
@@ -1983,7 +2064,7 @@ body::after {
     detailsList.innerHTML = ORDER.map(key => {
       const d = DATA[key];
       const tagsHtml = d.tags
-        .map((t, i) => `<span class="tag ${i === 0 ? 'green' : i === 2 ? 'purple' : ''}">${t}</span>`)
+        .map((t, i) => `<span class="tag ${i === 0 ? 'cyan' : i === 2 ? 'deep' : ''}">${t}</span>`)
         .join('');
       const specsHtml = d.specs
         .map(s => `<div class="spec-chip"><i class="fas fa-circle-info"></i> ${s.k}: <b>${s.v}</b></div>`)
@@ -2112,11 +2193,11 @@ body::after {
   glowStyle.textContent = `
     body.no-glow .component,
     body.no-glow .component.active {
-      box-shadow: 0 8px 0 #070d18, 0 10px 20px rgba(0,0,0,0.45) !important;
-      border-color: rgba(90,130,190,0.25) !important;
+      box-shadow: 0 8px 0 #020610, 0 10px 20px rgba(0,0,0,0.5) !important;
+      border-color: rgba(70,130,210,0.25) !important;
     }
     body.no-glow .component:hover {
-      box-shadow: 0 12px 0 #070d18, 0 14px 26px rgba(0,0,0,0.5) !important;
+      box-shadow: 0 12px 0 #020610, 0 14px 26px rgba(0,0,0,0.55) !important;
     }
     body.no-glow .component i,
     body.no-glow .component.active i {
@@ -2124,9 +2205,11 @@ body::after {
       animation: none !important;
     }
     body.no-glow .chip-icon,
-    body.no-glow .detail-icon-wrap {
+    body.no-glow .detail-icon-wrap,
+    body.no-glow .hex-logo {
       box-shadow: none !important;
       animation: none !important;
+      filter: none !important;
     }
     body.no-glow .board-wrapper::before,
     body.no-glow .hero-board::before {
@@ -2139,8 +2222,9 @@ body::after {
     }
     body.no-glow .bg-circuits,
     body.no-glow .scanline,
-    body.no-glow .bg-pulse {
-      opacity: 0.15 !important;
+    body.no-glow .bg-pulse,
+    body.no-glow .bg-rings {
+      opacity: 0.12 !important;
       animation: none !important;
     }
   `;
@@ -2203,7 +2287,7 @@ body::after {
   componentCountEl.textContent = ORDER.length;
   if (selectedModuleEl) selectedModuleEl.textContent = 'None';
 
-  console.log('%c⚡ Motherboard Interactive Deep Dive ready', 'color:#00e5a0;font-weight:bold;font-size:13px');
+  console.log('%c⚡ The Core Innovators • Motherboard Deep Dive ready', 'color:#4aa8ff;font-weight:bold;font-size:13px');
 })();
 </script>
 </body>
